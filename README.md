@@ -42,10 +42,12 @@ python3 $S/collect_corpus.py --feed "https://kamu.blogspot.com/feeds/posts/defau
   --out ~/preset-suara-corpus-kamu/corpus/blogspot --author "Nama kamu" --full
 python3 $S/collect_corpus.py --zip ~/Downloads/tulisan-lama.zip --out ~/preset-suara-corpus-kamu/corpus/arsip --author "Nama kamu"
 
-# 2. ukur. Rentang = yang benar-benar muncul di tulisan kamu, bukan norma ideal
+# 2. ukur. Rentang = yang benar-benar muncul di tulisan kamu, bukan norma ideal.
+#    --profile-out menambah diksi, kata tugas, sambung, paragraf, sikap, ritme; dua kelompok ke atas = kata khas
 python3 $S/measure_corpus.py \
   --group "A-pra-AI=~/preset-suara-corpus-kamu/corpus/blogspot" \
-  --out ~/preset-suara-corpus-kamu/calibrasi/hasil-metrik.csv
+  --out ~/preset-suara-corpus-kamu/calibrasi/hasil-metrik.csv \
+  --profile-out ~/preset-suara-corpus-kamu/calibrasi/profil.json
 
 # 3. serahkan sisanya ke agent
 /skill:preset-suara kalibrasi korpus di ~/preset-suara-corpus-kamu/corpus/blogspot, era 2014-2022, pemilik "Nama kamu"
@@ -69,6 +71,7 @@ Memakai preset bersama skill menulis lain, urutan yang disarangan, dan cara memb
 
 ```
 docs/PANDUAN.md                 pasang, bikin preset, pakai: panduan lengkap
+docs/TEORI-UKUR.md              apa yang diukur, teorinya, dan batasnya
 skills/
   tulis-inti/                    aturan dasar: 10 larangan, 11 kewajiban, uji kalke dan personifikasi,
                                  positif palsu, register yang tidak disunting, kaidah EYD/KBBI
@@ -78,7 +81,8 @@ skills/
     presets/                     suara-<nama>-era-<rentang>.md; milik masing-masing, diabaikan git
     template/template-preset-suara.md
     scripts/collect_corpus.py    feed, sitemap, folder, atau zip → berkas korpus dengan frontmatter
-    scripts/measure_corpus.py    folder korpus → CSV dan rentang min/median/maks
+    scripts/measure_corpus.py    folder korpus → CSV, rentang, dan profil diksi/sambung/paragraf/sikap/ritme
+    scripts/profile_pdf.py       profil JSON → PDF pembanding antar-kelompok
     scripts/metrik.py            satu draf menurut register (MIT, dari humanizer-indonesia; nama asli dipertahankan)
     references/                  peta human-noise-injection, sumber riset
 ```

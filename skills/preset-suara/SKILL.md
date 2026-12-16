@@ -44,7 +44,8 @@ Voice and genre are different presets. Voice is who writes; genre is which mediu
 | `presets/` | PAKAI or AUDIT. `presets/README.md` explains naming, `jenis`, status and privacy |
 | `template/template-preset-suara.md` | Starting a new preset |
 | `scripts/collect_corpus.py` | Building the corpus: feed (Blogger JSON, RSS, Atom), sitemap, or a folder of txt/md/html into one file per piece with frontmatter |
-| `scripts/measure_corpus.py` | Measuring a corpus folder: min/median/max per group, CSV output |
+| `scripts/measure_corpus.py` | Measuring corpus folders: min/median/max per group (CSV) and, with `--profile-out`, a JSON profile: diction and keywords, function words, conjunction categories, paragraph shape, stance, rhythm |
+| `scripts/profile_pdf.py` | Profile JSON to a side-by-side comparison PDF (needs weasyprint) |
 | `scripts/metrik.py` | Measuring one draft against a register (`semiformal`, `akademik`, `ajar`). MIT, from humanizer-indonesia |
 | `references/peta-human-noise-injection.md` | Where each technique of a retired "humanizer" skill went: into the owner's preset, into the core rules, or dropped. Indonesian |
 | `references/SUMBER.md` | The research behind the bands, markers and rules. Indonesian |
@@ -68,4 +69,4 @@ compare every row with the preset's band, report rows outside the band as VP fin
 
 ## Calibrating, the short version
 
-Corpus: writing the owner declares free of AI, dated, prose, not quotes or transcripts. Move exclusions to `_excluded/` with the reason in their frontmatter. Measure with `measure_corpus.py`. Take the band from full pieces (400 words and up), min to max after outliers, never an ideal; the owner's own writing must pass. Every marker needs one real sentence and a document count. Tag confidence [K] [S] [K-era] [T] [X]. Ship as DRAFT; the owner approves or rejects each marker; then UJI. Full procedure in `README.md`.
+Corpus: writing the owner declares free of AI, dated, prose, not quotes or transcripts. Move exclusions to `_excluded/` with the reason in their frontmatter. Measure with `measure_corpus.py`. Take the band from full pieces (400 words and up), min to max after outliers, never an ideal; the owner's own writing must pass. The profile (`--profile-out`) supplies marker candidates: function words, dominant conjunctions, paragraph opening and closing types, keywords against the other groups. Every marker still needs one real sentence and a document count. Tag confidence [K] [S] [K-era] [T] [X]. Ship as DRAFT; the owner approves or rejects each marker; then UJI. Full procedure in `README.md`.

@@ -93,6 +93,32 @@ Keluaran: CSV per berkas dan ringkasan min/median/maks per kelompok. Berkas di b
 
 Preset `metrik.py` saat menulis: `semiformal` untuk blog, opini, LinkedIn; `akademik` untuk paper dan laporan; `ajar` untuk bahan ajar.
 
+### Langkah 3b. Profil (diksi, sambung, paragraf, sikap, ritme)
+
+```bash
+python3 scripts/measure_corpus.py \
+  --group "A-pra-AI=~/preset-suara-corpus-<nama>/corpus/<nama>:2014-01-01:2022-12-31" \
+  --group "pembanding=~/preset-suara-corpus-lain/corpus/x" \
+  --out ~/preset-suara-corpus-<nama>/calibrasi/hasil-metrik.csv \
+  --profile-out ~/preset-suara-corpus-<nama>/calibrasi/profil.json
+```
+
+`LABEL=FOLDER:DARI:SAMPAI` membatasi tanggal dari nama berkas. Dengan dua kelompok atau lebih, tiap kelompok dibanding gabungan kelompok lain untuk mencari kata khas dan kata yang dihindari. Dengan satu kelompok, kata khas tidak dihitung.
+
+Profil memberi lima hal per kelompok:
+
+1. **Diksi:** kata isi teratas, kata khas, kata yang dihindari (log-likelihood); nama diri dibuang; imbuhan digabung bila bentuk dasarnya ada di korpus.
+2. **Kata tugas:** sekitar 300 kata dalam sembilan kategori, per 1.000 kata. Sidik jari paling stabil.
+3. **Sambung:** konjungsi per kategori (aditif, adversatif, kausal, temporal, kondisional, tujuan, pengecualian, pelengkap) per 1.000 kata, konjungsi teratas, dan berapa kalimat yang dibuka konjungsi.
+4. **Paragraf:** panjang, tipe pembuka dan penutup, persen dialog, rantai leksikal antar-kalimat.
+5. **Sikap dan ritme:** kata ganti, pertanyaan, seruan, hedge, booster, interjeksi, penanda opini, panjang kata, suku kata, koma, rasio bahasa Inggris.
+
+Normalisasi yang sudah dilakukan: huruf kecil; klitik `-nya/-lah/-kah/-pun` dan proklitik `ku-/kau-` dipisah; kata ulang dihitung sekali; kalimat boilerplate yang muncul di banyak dokumen dibuang; markdown dan URL dibuang; interjeksi dihitung longgar (ejaan tidak persis). Teori dan batas tiap ukuran: `docs/TEORI-UKUR.md`.
+
+Daftar kata (kata tugas, konjungsi, hedge, booster, interjeksi) ada di bagian atas `scripts/measure_corpus.py`. Tambah bila korpus lo memakai kata yang belum terdaftar, lalu jalankan ulang. PDF pembanding: `python3 scripts/profile_pdf.py profil.json profil.pdf` (butuh `pip install weasyprint`).
+
+Angka profil adalah **kandidat penanda**. Penanda tetap butuh kalimat asli dan jumlah dokumen (Langkah 5).
+
 ### Langkah 4. Tetapkan rentang
 
 - Pakai dokumen tingkat A yang ≥400 kata (esai penuh). Dokumen pendek melebar artifisial.

@@ -131,7 +131,9 @@ python3 $S/measure_corpus.py \
   --out ~/preset-suara-corpus-lo/calibrasi/hasil-metrik.csv
 ```
 
-Keluaran: CSV per berkas, lalu ringkasan min/median/maks per kelompok. Berkas di bawah 8 kalimat tidak ikut ringkasan. Bila korpus lo punya dua era, ukur sebagai dua kelompok supaya pergeserannya kelihatan.
+Keluaran: CSV per berkas, lalu ringkasan min/median/maks per kelompok. Berkas di bawah 8 kalimat tidak ikut ringkasan. Bila korpus lo punya dua era, ukur sebagai dua kelompok (`LABEL=FOLDER:DARI:SAMPAI`) supaya pergeserannya kelihatan.
+
+Tambah `--profile-out profil.json` untuk menghitung profil diksi, kata tugas, konjungsi per kategori, paragraf, sikap, dan ritme. Dengan dua kelompok atau lebih, tiap kelompok dibanding gabungan yang lain: lo dapat kata khas dan kata yang dihindari. Penjelasan tiap ukuran dan teorinya: [TEORI-UKUR.md](TEORI-UKUR.md). PDF pembanding: `python3 ~/.agents/skills/preset-suara/scripts/profile_pdf.py profil.json profil.pdf`.
 
 ### Langkah 4. Tetapkan rentang
 
