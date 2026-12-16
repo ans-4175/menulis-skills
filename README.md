@@ -45,7 +45,7 @@ python3 ~/.agents/skills/preset-suara/scripts/kumpul_korpus.py \
 
 # 2. ukur. Rentang = yang benar-benar muncul di tulisan kamu, bukan norma ideal
 python3 ~/.agents/skills/preset-suara/scripts/ukur_korpus.py \
-  --kelompok "A-pra-AI=~/preset-suara-corpus-kamu/corpus/blogspot" \
+  --group "A-pra-AI=~/preset-suara-corpus-kamu/corpus/blogspot" \
   --out ~/preset-suara-corpus-kamu/calibrasi/hasil-metrik.csv
 
 # 3. serahkan sisanya ke agent

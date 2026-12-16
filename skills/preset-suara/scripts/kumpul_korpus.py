@@ -1,30 +1,35 @@
 #!/usr/bin/env python3
-"""Kumpulkan tulisan menjadi korpus preset: satu berkas Markdown per tulisan, dengan frontmatter.
+"""Build a voice-preset corpus: one Markdown file per piece, with frontmatter.
 
-Pakai:
-  # dari feed Blogger (JSON), RSS, atau Atom (Blogspot, Medium, WordPress, dan sebagainya)
-  python3 scripts/kumpul_korpus.py --feed "https://nama.blogspot.com/feeds/posts/default?alt=json&max-results=500" \
-      --out ~/workspaces/preset-suara-corpus-nama/corpus/blogspot --author "Nama"
+Usage:
+  # from a Blogger (JSON), RSS, or Atom feed (Blogspot, Medium, WordPress, ...)
+  python3 scripts/kumpul_korpus.py --feed "https://name.blogspot.com/feeds/posts/default?alt=json&max-results=500" \
+      --out ~/preset-suara-corpus-name/corpus/blogspot --author "Name"
 
-  # dari folder yang berisi .txt, .md, atau .html, satu berkas per tulisan
-  python3 scripts/kumpul_korpus.py --folder ~/Downloads/tulisan-lama \
-      --out ~/workspaces/preset-suara-corpus-nama/corpus/tulisan --author "Nama"
+  # feeds that only return summaries (Blogger often does): --full fetches each piece's page
+  python3 scripts/kumpul_korpus.py --feed "<feed-url>" --out <dir> --author "Name" --full
 
-Tanggal diambil dari feed, sitemap, JSON-LD halaman, atau nama berkas yang diawali YYYY-MM-DD; kalau tidak ada, --published.
---bahasa id|en hanya menyimpan tulisan yang terdeteksi berbahasa itu (heuristic kata tugas); default any.
-Frontmatter yang diisi: title, source, published, created, author, ai_assisted, keterangan_tier_usulan, words, tags.
-Berkas yang sudah ada di tujuan tidak ditimpa, kecuali --overwrite.
+  # from a sitemap.xml (Substack, WordPress, ...): every <loc> is fetched; date from <lastmod> or JSON-LD
+  python3 scripts/kumpul_korpus.py --sitemap https://name.substack.com/sitemap.xml \
+      --out ~/preset-suara-corpus-name/corpus/substack --author "Name" --language id
+
+  # from a folder of .txt / .md / .html, one file per piece
+  python3 scripts/kumpul_korpus.py --folder ~/Downloads/old-writing --out <dir> --author "Name"
+
+Dates come from the feed, the sitemap, the page's JSON-LD, or a filename starting with YYYY-MM-DD; otherwise --published.
+--language id|en keeps only pieces detected in that language (function-word heuristic); default any.
+Frontmatter written: title, source, published, created, author, ai_assisted, tier_note, words, tags.
+Existing files are never overwritten unless --overwrite.
 """
 import argparse
 import datetime
 import email.utils
-import time
-import glob
 import html
 import json
 import os
 import re
 import sys
+import time
 import urllib.request
 from xml.etree import ElementTree as ET
 
@@ -49,30 +54,36 @@ STOP = {
 }
 
 
-def deteksi_bahasa(teks):
-    low = re.findall(r"[a-z]+", teks.lower())
-    if not low:
+def detect_language(text):
+    words = re.findall(r"[a-z]+", text.lower())
+    if not words:
         return "?"
-    skor = {}
-    for b, kata in STOP.items():
-        s = set(kata.split())
-        skor[b] = sum(1 for w in low if w in s)
-    return max(skor, key=skor.get) if max(skor.values()) >= 5 else "?"
+    scores = {}
+    for lang, stop in STOP.items():
+        s = set(stop.split())
+        scores[lang] = sum(1 for w in words if w in s)
+    best = max(scores, key=scores.get)
+    return best if scores[best] >= 5 else "?"
 
 
 def slug(t):
-    return "-".join(re.sub(r"[^A-Za-z0-9 ]+", "", t.lower()).split())[:60] or "tanpa-judul"
+    return "-".join(re.sub(r"[^A-Za-z0-9 ]+", "", t.lower()).split())[:60] or "untitled"
 
 
-def tulis(out, title, date, url, body, a):
+def fetch(url):
+    req = urllib.request.Request(url, headers={"User-Agent": UA})
+    return urllib.request.urlopen(req, timeout=30).read().decode("utf-8", "replace")
+
+
+def write_file(out, title, date, url, body, a):
     words = len(body.split())
     if words < a.min_words:
         return None
-    if a.bahasa != "any" and deteksi_bahasa(body) != a.bahasa:
-        return "bahasa"
+    if a.language != "any" and detect_language(body) != a.language:
+        return "language"
     fn = os.path.join(out, f"{date}-{slug(title)}.md")
     if os.path.exists(fn) and not a.overwrite:
-        return "ada"
+        return "exists"
     fm = ["---",
           f'title: "{title.replace(chr(34), "")}"',
           f'source: "{url}"',
@@ -80,42 +91,65 @@ def tulis(out, title, date, url, body, a):
           f"created: {datetime.date.today().isoformat()}",
           "author:", f'  - "{a.author}"',
           f"ai_assisted: {a.ai_assisted}",
-          f'keterangan_tier_usulan: "{a.tier}"',
+          f'tier_note: "{a.tier}"',
           f"words: {words}",
-          "tags:", '  - "korpus-suara"',
+          "tags:", '  - "corpus-voice"',
           "---", ""]
     with open(fn, "w", encoding="utf-8") as f:
         f.write("\n".join(fm) + body + "\n")
     return fn
 
 
-def dari_feed(url, out, a):
-    req = urllib.request.Request(url, headers={"User-Agent": UA})
-    raw = urllib.request.urlopen(req, timeout=30).read().decode("utf-8", "replace")
-    hasil = []
+def extract_page(page, default_date="unknown"):
+    """Title, date and body from one article page (Blogger, Substack, WordPress, plain sites)."""
+    title_m = re.search(r'<h1[^>]*class="post-title"[^>]*>(.*?)</h1>', page, re.S) \
+        or re.search(r"<h1[^>]*>(.*?)</h1>", page, re.S) or re.search(r"<title>(.*?)</title>", page, re.S)
+    title = html.unescape(re.sub(r"<[^>]+>", "", title_m.group(1))).strip() if title_m else "untitled"
+    if " | " in title:
+        title = title.split(" | ")[0].strip()
+    ld = re.search(r'"datePublished"\s*:\s*"(\d{4}-\d{2}-\d{2})', page)
+    date = ld.group(1) if ld else default_date
+    patterns = [
+        r'<div[^>]*class=["\'][^"\']*body markup[^"\']*["\'][^>]*>(.*?)(?:<div class=["\']post-footer|<div class=["\']subscription-widget|$)',
+        r'<div[^>]*class=["\'][^"\']*post-body[^"\']*["\'][^>]*>(.*?)(?:<div class=["\']?post-footer|<div id=["\']?related-posts|<div class=["\']?comment-thread|<div id=["\']?comments|$)',
+        r"<article[^>]*>(.*?)</article>",
+        r"<main[^>]*>(.*?)</main>",
+    ]
+    body_html = ""
+    for pat in patterns:
+        m = re.search(pat, page, re.S)
+        if m and len(m.group(1)) > len(body_html):
+            body_html = m.group(1)
+    if not body_html:
+        body_html = page
+    return title, date, html2md(body_html)
+
+
+def from_feed(url, out, a):
+    raw = open(url[7:], encoding="utf-8").read() if url.startswith("file://") else fetch(url)
+    items = []
     try:
         d = json.loads(raw)
         for p in d["feed"].get("entry", []):
             title = p["title"]["$t"]
             date = p["published"]["$t"][:10]
-            link = [l["href"] for l in p.get("link", []) if l.get("rel") == "alternate"]
+            links = [l["href"] for l in p.get("link", []) if l.get("rel") == "alternate"]
             body = html2md(p.get("content", {}).get("$t", "") or p.get("summary", {}).get("$t", ""))
-            if a.full and ("content" not in p or len(body.split()) < 150) and link:
+            if a.full and ("content" not in p or len(body.split()) < 150) and links:
                 try:
-                    _, d2, body = ekstrak_halaman(ambil(link[0]), date)
+                    _, d2, body = extract_page(fetch(links[0]), date)
                     date = d2
                     time.sleep(0.5)
                 except Exception as e:  # noqa: BLE001
-                    print(f"  gagal ambil halaman: {link[0][:70]} ({e.__class__.__name__})")
-            hasil.append((title, date, link[0] if link else url, body))
+                    print(f"  page fetch failed: {links[0][:70]} ({e.__class__.__name__})")
+            items.append((title, date, links[0] if links else url, body))
     except json.JSONDecodeError:
         root = ET.fromstring(raw)
-        ns = {"a": "http://www.w3.org/2005/Atom", "c": "http://purl.org/rss/1.0/modules/content/",
-              "dc": "http://purl.org/dc/elements/1.1/"}
+        ns = {"c": "http://purl.org/rss/1.0/modules/content/"}
         for it in root.iter():
             if it.tag.endswith("}entry") or it.tag == "item":
                 t = it.find("title")
-                title = (t.text or "").strip() if t is not None else "tanpa judul"
+                title = (t.text or "").strip() if t is not None else "untitled"
                 link = it.find("link")
                 if link is not None and link.text:
                     href = link.text.strip()
@@ -135,58 +169,24 @@ def dari_feed(url, out, a):
                 ce = it.find("c:encoded", ns)
                 desc = it.find("description")
                 body = html2md(ce.text if ce is not None else (desc.text if desc is not None and desc.text else ""))
-                hasil.append((title, date, href, body))
+                items.append((title, date, href, body))
     n = 0
-    for title, date, href, body in hasil:
-        r = tulis(out, title, date, href, body, a)
-        if r == "bahasa":
-            print(f"  lewati (bukan {a.bahasa}): {date} {title[:60]}")
-        elif r == "ada":
-            print(f"  lewati (sudah ada): {date} {title[:60]}")
+    for title, date, href, body in items:
+        r = write_file(out, title, date, href, body, a)
+        if r == "language":
+            print(f"  skipped (not {a.language}): {date} {title[:60]}")
+        elif r == "exists":
+            print(f"  skipped (exists): {date} {title[:60]}")
         elif r:
             n += 1
-            print(f"  {date} {len(body.split()):5d} kata  {title[:60]}")
+            print(f"  {date} {len(body.split()):5d} words  {title[:60]}")
     return n
 
 
-def ambil(url):
-    req = urllib.request.Request(url, headers={"User-Agent": UA})
-    return urllib.request.urlopen(req, timeout=30).read().decode("utf-8", "replace")
-
-
-def ekstrak_halaman(hal, default_date="unknown"):
-    """Ambil judul, tanggal, dan isi dari satu halaman artikel (Blogger, Substack, WordPress, situs biasa)."""
-    judul = re.search(r'<h1[^>]*class="post-title"[^>]*>(.*?)</h1>', hal, re.S) \
-        or re.search(r"<h1[^>]*>(.*?)</h1>", hal, re.S) or re.search(r"<title>(.*?)</title>", hal, re.S)
-    title = html.unescape(re.sub(r"<[^>]+>", "", judul.group(1))).strip() if judul else "tanpa judul"
-    if " | " in title:
-        title = title.split(" | ")[0].strip()
-    ld = re.search(r'"datePublished"\s*:\s*"(\d{4}-\d{2}-\d{2})', hal)
-    date = ld.group(1) if ld else default_date
-    pola = [
-        r'<div[^>]*class=["\'][^"\']*body markup[^"\']*["\'][^>]*>(.*?)(?:<div class=["\']post-footer|<div class=["\']subscription-widget|$)',
-        r'<div[^>]*class=["\'][^"\']*post-body[^"\']*["\'][^>]*>(.*?)(?:<div class=["\']?post-footer|<div id=["\']?related-posts|<div class=["\']?comment-thread|<div id=["\']?comments|$)',
-        r"<article[^>]*>(.*?)</article>",
-        r"<main[^>]*>(.*?)</main>",
-    ]
-    isi = ""
-    for pat in pola:
-        m = re.search(pat, hal, re.S)
-        if m and len(m.group(1)) > len(isi):
-            isi = m.group(1)
-    if not isi:
-        isi = hal
-    return title, date, html2md(isi)
-
-
-def dari_sitemap(sitemap, out, a):
-    if sitemap.startswith("http"):
-        raw = ambil(sitemap)
-    else:
-        raw = open(sitemap, encoding="utf-8").read()
-    urls = re.findall(r"<url>(.*?)</url>", raw, re.S)
+def from_sitemap(sitemap, out, a):
+    raw = fetch(sitemap) if sitemap.startswith("http") else open(sitemap, encoding="utf-8").read()
     n = 0
-    for u in urls:
+    for u in re.findall(r"<url>(.*?)</url>", raw, re.S):
         loc = re.search(r"<loc>(.*?)</loc>", u, re.S)
         if not loc:
             continue
@@ -195,84 +195,84 @@ def dari_sitemap(sitemap, out, a):
             continue
         lastmod = re.search(r"<lastmod>(\d{4}-\d{2}-\d{2})", u)
         try:
-            hal = ambil(href)
+            page = fetch(href)
         except Exception as e:  # noqa: BLE001
-            print(f"  gagal: {href[:70]} ({e.__class__.__name__})")
+            print(f"  fetch failed: {href[:70]} ({e.__class__.__name__})")
             continue
         date = lastmod.group(1) if lastmod else a.published
-        title, date2, body = ekstrak_halaman(hal, date)
-        date = date2
-        r = tulis(out, title, date, href, body, a)
-        if r == "bahasa":
-            print(f"  lewati (bukan {a.bahasa}): {date} {title[:60]}")
-        elif r == "ada":
-            print(f"  lewati (sudah ada): {date} {title[:60]}")
+        title, date, body = extract_page(page, date)
+        r = write_file(out, title, date, href, body, a)
+        if r == "language":
+            print(f"  skipped (not {a.language}): {date} {title[:60]}")
+        elif r == "exists":
+            print(f"  skipped (exists): {date} {title[:60]}")
         elif r:
             n += 1
-            print(f"  {date} {len(body.split()):5d} kata  {title[:60]}")
+            print(f"  {date} {len(body.split()):5d} words  {title[:60]}")
         time.sleep(0.5)
     return n
 
 
-def dari_folder(folder, out, a):
-    files = sorted(p for ext in ("md", "txt", "html") for p in glob.glob(os.path.join(folder, f"*.{ext}")))
+def from_folder(folder, out, a):
+    files = sorted(p for ext in ("md", "txt", "html") for p in __import__("glob").glob(os.path.join(folder, f"*.{ext}")))
     n = 0
     for p in files:
-        teks = open(p, encoding="utf-8", errors="replace").read()
+        text = open(p, encoding="utf-8", errors="replace").read()
         fm = {}
-        if teks.startswith("---"):
-            m = re.match(r"^---\n(.*?)\n---\s*", teks, re.S)
+        if text.startswith("---"):
+            m = re.match(r"^---\n(.*?)\n---\s*", text, re.S)
             if m:
-                for baris in m.group(1).splitlines():
-                    if ":" in baris:
-                        k, v = baris.split(":", 1)
+                for line in m.group(1).splitlines():
+                    if ":" in line:
+                        k, v = line.split(":", 1)
                         fm[k.strip()] = v.strip().strip('"')
-                teks = teks[m.end():]
+                text = text[m.end():]
         if p.endswith(".html"):
-            teks = html2md(teks)
-        judul = fm.get("title") or (re.search(r"^#\s+(.+)$", teks, re.M) or [None, None])[1] \
-            or os.path.splitext(os.path.basename(p))[0]
+            text = html2md(text)
+        h1 = re.search(r"^#\s+(.+)$", text, re.M)
+        title = fm.get("title") or (h1.group(1) if h1 else None) or os.path.splitext(os.path.basename(p))[0]
         m = re.match(r"^(\d{4}-\d{2}-\d{2})", os.path.basename(p))
         date = fm.get("published") or fm.get("date") or (m.group(1) if m else a.published)
-        ai = fm.get("ai_assisted", a.ai_assisted)
-        class_: object = type("A", (), {**vars(a), "ai_assisted": ai})
-        r = tulis(out, judul, date, fm.get("source", p), teks.strip(), class_)
-        if r == "ada":
-            print(f"  lewati (sudah ada): {date} {judul[:60]}")
+        opts = argparse.Namespace(**{**vars(a), "ai_assisted": fm.get("ai_assisted", a.ai_assisted)})
+        r = write_file(out, title, date, fm.get("source", p), text.strip(), opts)
+        if r == "language":
+            print(f"  skipped (not {a.language}): {date} {title[:60]}")
+        elif r == "exists":
+            print(f"  skipped (exists): {date} {title[:60]}")
         elif r:
             n += 1
-            print(f"  {date} {len(teks.split()):5d} kata  {judul[:60]}")
+            print(f"  {date} {len(text.split()):5d} words  {title[:60]}")
     return n
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     src = ap.add_mutually_exclusive_group(required=True)
-    src.add_argument("--feed", help="URL feed Blogger JSON, RSS, atau Atom")
-    src.add_argument("--folder", help="folder berisi .txt, .md, atau .html; satu berkas per tulisan")
-    src.add_argument("--sitemap", help="URL atau berkas sitemap.xml; tiap <loc> diambil")
-    ap.add_argument("--out", required=True, help="folder tujuan korpus")
+    src.add_argument("--feed", help="Blogger JSON, RSS, or Atom feed URL (file:// works too)")
+    src.add_argument("--folder", help="folder of .txt, .md, or .html; one file per piece")
+    src.add_argument("--sitemap", help="URL or file of a sitemap.xml; every <loc> is fetched")
+    ap.add_argument("--out", required=True, help="destination corpus folder")
     ap.add_argument("--author", required=True)
     ap.add_argument("--ai-assisted", default="false", choices=["false", "true", "unknown"])
-    ap.add_argument("--tier", default="A (tanpa AI; periksa tanggal dan asal sebelum dipakai sebagai rentang)",
-                    help="keterangan_tier_usulan untuk semua berkas")
-    ap.add_argument("--published", default="unknown", help="tanggal bila tidak ada di feed atau nama berkas")
+    ap.add_argument("--tier", default="A (no AI; check date and origin before using as a band)",
+                    help="tier_note written into every file")
+    ap.add_argument("--published", default="unknown", help="date when the feed, sitemap, or filename has none")
     ap.add_argument("--min-words", type=int, default=20)
     ap.add_argument("--overwrite", action="store_true")
-    ap.add_argument("--full", action="store_true", help="feed yang hanya memberi ringkasan: ambil halaman tiap tulisan")
-    ap.add_argument("--bahasa", default="any", choices=["any", "id", "en"], help="simpan hanya bahasa ini")
+    ap.add_argument("--full", action="store_true", help="summary-only feeds: fetch each piece's page")
+    ap.add_argument("--language", default="any", choices=["any", "id", "en"], help="keep only this language")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     if a.feed:
-        n = dari_feed(a.feed, a.out, a)
+        n = from_feed(a.feed, a.out, a)
     elif a.sitemap:
-        n = dari_sitemap(a.sitemap, a.out, a)
+        n = from_sitemap(a.sitemap, a.out, a)
     else:
-        n = dari_folder(a.folder, a.out, a)
-    print(f"\n{n} berkas ditulis ke {a.out}")
+        n = from_folder(a.folder, a.out, a)
+    print(f"\n{n} files written to {a.out}")
     if n:
-        print("lanjut: periksa asal tiap berkas, pindahkan yang bukan tulisan pemilik ke _dikecualikan/, "
-              "lalu ukur dengan scripts/ukur_korpus.py")
+        print("next: check the origin of every file, move what the owner did not write into _excluded/, "
+              "then measure with scripts/ukur_korpus.py")
 
 
 if __name__ == "__main__":

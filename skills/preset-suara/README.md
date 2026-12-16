@@ -64,10 +64,10 @@ published: 2014-01-20
 author:
   - "Nama"
 ai_assisted: false
-keterangan_tier_usulan: "A (pra-AI, esai)"
+tier_note: "A (pra-AI, esai)"
 words: 846
 tags:
-  - "korpus-suara"
+  - "corpus-voice"
 ---
 ```
 
@@ -79,13 +79,13 @@ Syarat korpus suara:
 
 ### Langkah 2. Pisahkan pengecualian
 
-Pindahkan berkas yang tidak memenuhi syarat ke `corpus/<nama>/_dikecualikan/` dan tulis alasannya di `keterangan_tier_usulan`. Skrip melewati folder itu.
+Pindahkan berkas yang tidak memenuhi syarat ke `corpus/<nama>/_excluded/` dan tulis alasannya di `tier_note`. Skrip melewati folder itu.
 
 ### Langkah 3. Ukur
 
 ```bash
 python3 scripts/ukur_korpus.py \
-  --kelompok "A-pra-AI=~/workspaces/preset-suara-corpus-<nama>/corpus/<nama>" \
+  --group "A-pra-AI=~/workspaces/preset-suara-corpus-<nama>/corpus/<nama>" \
   --out ~/workspaces/preset-suara-corpus-<nama>/calibrasi/hasil-metrik.csv
 ```
 
@@ -109,7 +109,7 @@ Baca seluruh dokumen tingkat A. Untuk setiap kandidat penanda:
    ```bash
    python3 - <<'PY'
    import re, glob
-   files = [f for f in glob.glob('corpus/<nama>/**/*.md', recursive=True) if '_dikecualikan' not in f]
+   files = [f for f in glob.glob('corpus/<nama>/**/*.md', recursive=True) if '_excluded' not in f]
    for p in [r'\btapi\b', r'\btetapi\b', r'\bnamun\b', r'\bgak\b', r'[:;][-^]?[()DpP]']:
        n = sum(len(re.findall(p, open(f, encoding='utf-8').read())) for f in files)
        d = sum(1 for f in files if re.search(p, open(f, encoding='utf-8').read()))
