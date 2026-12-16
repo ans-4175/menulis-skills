@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.DS_Store
+.installed-by-menulis
+# preset suara milik masing-masing; mesin tetap publik
+skills/preset-suara/presets/suara-*.md
+!skills/preset-suara/presets/README.md
