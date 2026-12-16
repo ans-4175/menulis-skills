@@ -13,8 +13,8 @@ skills/preset-suara/
   presets/                       suara-*.md milik pengguna; presets/README.md cara menambah
   template/suara-template.md     kerangka kosong
   scripts/metrik.py              pengukur satu draf (MIT, dari humanizer-indonesia v1.4)
-  scripts/kumpul_korpus.py       feed atau folder → berkas korpus dengan frontmatter
-  scripts/ukur_korpus.py         mengukur satu folder korpus, merangkum rentang
+  scripts/collect_corpus.py       feed atau folder → berkas korpus dengan frontmatter
+  scripts/measure_corpus.py         mengukur satu folder korpus, merangkum rentang
   references/                    peta human-noise-injection, sumber riset
 ```
 
@@ -46,12 +46,12 @@ Saya akan menandai per kalimat: ✓ kayak saya, ✗ bukan saya, ? boleh.
 
 ### Langkah 1. Kumpulkan korpus
 
-Satu berkas per tulisan di `corpus/<nama>/`, Markdown, dengan frontmatter. `scripts/kumpul_korpus.py` membuatnya dari feed (Blogger JSON, RSS, Atom) atau dari folder `.txt`/`.md`/`.html`:
+Satu berkas per tulisan di `corpus/<nama>/`, Markdown, dengan frontmatter. `scripts/collect_corpus.py` membuatnya dari feed (Blogger JSON, RSS, Atom) atau dari folder `.txt`/`.md`/`.html`:
 
 ```bash
-python3 scripts/kumpul_korpus.py --feed "https://nama.blogspot.com/feeds/posts/default?alt=json&max-results=500" \\
+python3 scripts/collect_corpus.py --feed "https://nama.blogspot.com/feeds/posts/default?alt=json&max-results=500" \\
     --out ~/workspaces/preset-suara-corpus-<nama>/corpus/blogspot --author "Nama"
-python3 scripts/kumpul_korpus.py --folder ~/Downloads/tulisan-lama --out ~/workspaces/preset-suara-corpus-<nama>/corpus/tulisan --author "Nama"
+python3 scripts/collect_corpus.py --folder ~/Downloads/tulisan-lama --out ~/workspaces/preset-suara-corpus-<nama>/corpus/tulisan --author "Nama"
 ```
 
 Tanggal diambil dari feed atau dari nama berkas yang diawali `YYYY-MM-DD`; kalau tidak ada, isi `--published`. Berkas yang sudah ada tidak ditimpa. Bentuk frontmatter yang dihasilkan:
@@ -84,7 +84,7 @@ Pindahkan berkas yang tidak memenuhi syarat ke `corpus/<nama>/_excluded/` dan tu
 ### Langkah 3. Ukur
 
 ```bash
-python3 scripts/ukur_korpus.py \
+python3 scripts/measure_corpus.py \
   --group "A-pra-AI=~/workspaces/preset-suara-corpus-<nama>/corpus/<nama>" \
   --out ~/workspaces/preset-suara-corpus-<nama>/calibrasi/hasil-metrik.csv
 ```

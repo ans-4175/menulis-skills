@@ -25,24 +25,25 @@ Suara target dipakai untuk tulisan milikmu. Bukan untuk menerbitkan atas nama pe
 ## Pasang
 
 ```bash
-git clone https://github.com/ans-4175/menulis-skills ~/workspaces/menulis
-cd ~/workspaces/menulis && ./install.sh
+npx skills add ans-4175/menulis-skills
 ```
 
-Cukup Python 3, tanpa dependensi. Restart sesi setelah pasang. Kedua skill hanya bicara kalau dipanggil (`disable-model-invocation: true`), lewat `/skill:preset-suara …` atau `/skill:tulis-inti …`. Sama seperti tukang jahit yang baik: tidak masuk ke kamar kamu sebelum dipanggil.
+Satu perintah, tanpa clone. Butuh Node; skripnya butuh Python 3, tanpa dependensi. Restart sesi setelah pasang. Kedua skill hanya bicara kalau dipanggil (`disable-model-invocation: true`), lewat `/skill:preset-suara …` atau `/skill:tulis-inti …`. Sama seperti tukang jahit yang baik: tidak masuk ke kamar kamu sebelum dipanggil.
 
-Pasang tanpa git, `--copy`, `--uninstall`, dan memperbarui: [Panduan, bagian Pasang](docs/PANDUAN.md#pasang).
+Mau pasang untuk semua proyek sekaligus, atau dengan git (tautan simbolis, cocok kalau mau menyunting repo): `npx skills add -g ans-4175/menulis-skills`, atau lihat [Panduan, bagian Pasang](docs/PANDUAN.md#pasang).
 
 ## Tiga menit, dari tulisan lama ke preset
 
 ```bash
-# 1. kumpulkan korpus: feed Blogger/RSS/Atom, sitemap Substack, atau folder .txt/.md/.html
-python3 ~/.agents/skills/preset-suara/scripts/kumpul_korpus.py \
-  --feed "https://kamu.blogspot.com/feeds/posts/default?alt=json&max-results=500" \
+S=~/.agents/skills/preset-suara/scripts   # atau ./.agents/skills/preset-suara/scripts bila dipasang per proyek
+
+# 1. kumpulkan korpus: feed Blogger/RSS/Atom, sitemap Substack, folder .txt/.md/.html, atau zip
+python3 $S/collect_corpus.py --feed "https://kamu.blogspot.com/feeds/posts/default?alt=json&max-results=500" \
   --out ~/preset-suara-corpus-kamu/corpus/blogspot --author "Nama kamu" --full
+python3 $S/collect_corpus.py --zip ~/Downloads/tulisan-lama.zip --out ~/preset-suara-corpus-kamu/corpus/arsip --author "Nama kamu"
 
 # 2. ukur. Rentang = yang benar-benar muncul di tulisan kamu, bukan norma ideal
-python3 ~/.agents/skills/preset-suara/scripts/ukur_korpus.py \
+python3 $S/measure_corpus.py \
   --group "A-pra-AI=~/preset-suara-corpus-kamu/corpus/blogspot" \
   --out ~/preset-suara-corpus-kamu/calibrasi/hasil-metrik.csv
 
@@ -76,18 +77,18 @@ skills/
     README.md                    prosedur lengkap untuk agent dan manusia
     presets/                     suara-<nama>-era-<rentang>.md; milik masing-masing, diabaikan git
     template/template-preset-suara.md
-    scripts/kumpul_korpus.py     feed, sitemap, atau folder → berkas korpus dengan frontmatter
-    scripts/ukur_korpus.py       folder korpus → CSV dan rentang min/median/maks
-    scripts/metrik.py            satu draf menurut register (MIT, dari humanizer-indonesia)
+    scripts/collect_corpus.py    feed, sitemap, folder, atau zip → berkas korpus dengan frontmatter
+    scripts/measure_corpus.py    folder korpus → CSV dan rentang min/median/maks
+    scripts/metrik.py            satu draf menurut register (MIT, dari humanizer-indonesia; nama asli dipertahankan)
     references/                  peta human-noise-injection, sumber riset
 ```
 
-Preset tidak ikut repo. `presets/suara-*.md` ada di `.gitignore`. Mesin publik, suara tinggal di mesin masing-masing. Ibarang salon: gunting dan cermin boleh dilihat orang, potongan rambut kamu tidak perlu.
+Preset tidak ikut repo. `presets/suara-*.md` ada di `.gitignore`. Mesin publik, suara tinggal di mesin masing-masing. Ibarat salon: gunting dan cermin boleh dilihat orang, potongan rambut kamu tidak perlu.
 
 ## Aturan main
 
 - **Terukur, bukan dideskripsikan.** Penanda butuh kalimat asli dari korpus dan jumlah dokumen. Tidak ada kalimat, tidak ada penanda.
-- **Tulisan pemiliknya sendiri harus lulus.** Ambang bawaan `metrik.py` (korpus PRIB, register akademik) menandai tulisan pemilik repo ini sendiri. Rentang korpus yang menang.
+- **Tulisan kamu sendiri harus lulus.** Ambang bawaan `metrik.py` dikalibrasi dari korpus penulis lain dengan register akademik; ia bisa menandai tulisan kamu yang memang gaya kamu. Rentang korpus kamu yang menang.
 - **Masuk rentang, berhenti.** Setelah itu mengejar metrik atau skor detektor membuat prosa lebih buruk. Pemilik menilai sisanya.
 - **Suara bukan genre.** Siapa menulis, medium mana. Jangan campur korpusnya.
 - **Fakta tidak menekuk demi suara.** Kalau angkanya 13 persen, jangan jadi "belasan persen" demi irama.

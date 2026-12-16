@@ -3,18 +3,18 @@
 
 Usage:
   # from a Blogger (JSON), RSS, or Atom feed (Blogspot, Medium, WordPress, ...)
-  python3 scripts/kumpul_korpus.py --feed "https://name.blogspot.com/feeds/posts/default?alt=json&max-results=500" \
+  python3 scripts/collect_corpus.py --feed "https://name.blogspot.com/feeds/posts/default?alt=json&max-results=500" \
       --out ~/preset-suara-corpus-name/corpus/blogspot --author "Name"
 
   # feeds that only return summaries (Blogger often does): --full fetches each piece's page
-  python3 scripts/kumpul_korpus.py --feed "<feed-url>" --out <dir> --author "Name" --full
+  python3 scripts/collect_corpus.py --feed "<feed-url>" --out <dir> --author "Name" --full
 
   # from a sitemap.xml (Substack, WordPress, ...): every <loc> is fetched; date from <lastmod> or JSON-LD
-  python3 scripts/kumpul_korpus.py --sitemap https://name.substack.com/sitemap.xml \
+  python3 scripts/collect_corpus.py --sitemap https://name.substack.com/sitemap.xml \
       --out ~/preset-suara-corpus-name/corpus/substack --author "Name" --language id
 
   # from a folder of .txt / .md / .html, one file per piece
-  python3 scripts/kumpul_korpus.py --folder ~/Downloads/old-writing --out <dir> --author "Name"
+  python3 scripts/collect_corpus.py --folder ~/Downloads/old-writing --out <dir> --author "Name"
 
 Dates come from the feed, the sitemap, the page's JSON-LD, or a filename starting with YYYY-MM-DD; otherwise --published.
 --language id|en keeps only pieces detected in that language (function-word heuristic); default any.
@@ -23,14 +23,17 @@ Existing files are never overwritten unless --overwrite.
 """
 import argparse
 import datetime
+import glob
 import email.utils
 import html
 import json
 import os
 import re
 import sys
+import tempfile
 import time
 import urllib.request
+import zipfile
 from xml.etree import ElementTree as ET
 
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
@@ -214,7 +217,9 @@ def from_sitemap(sitemap, out, a):
 
 
 def from_folder(folder, out, a):
-    files = sorted(p for ext in ("md", "txt", "html") for p in __import__("glob").glob(os.path.join(folder, f"*.{ext}")))
+    files = sorted(p for ext in ("md", "txt", "html")
+                   for p in glob.glob(os.path.join(folder, "**", f"*.{ext}"), recursive=True)
+                   if not any(part.startswith(".") or part == "__MACOSX" for part in os.path.relpath(p, folder).split(os.sep)[:-1]))
     n = 0
     for p in files:
         text = open(p, encoding="utf-8", errors="replace").read()
@@ -245,11 +250,22 @@ def from_folder(folder, out, a):
     return n
 
 
+def from_zip(path, out, a):
+    with tempfile.TemporaryDirectory() as tmp:
+        base = os.path.realpath(tmp)
+        with zipfile.ZipFile(path) as z:
+            safe = [m for m in z.infolist()
+                    if os.path.realpath(os.path.join(base, m.filename)).startswith(base + os.sep)]
+            z.extractall(base, members=safe)
+        return from_folder(base, out, a)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     src = ap.add_mutually_exclusive_group(required=True)
     src.add_argument("--feed", help="Blogger JSON, RSS, or Atom feed URL (file:// works too)")
-    src.add_argument("--folder", help="folder of .txt, .md, or .html; one file per piece")
+    src.add_argument("--folder", help="folder of .txt, .md, or .html; one file per piece; scanned recursively")
+    src.add_argument("--zip", help="zip archive holding .txt, .md, or .html files")
     src.add_argument("--sitemap", help="URL or file of a sitemap.xml; every <loc> is fetched")
     ap.add_argument("--out", required=True, help="destination corpus folder")
     ap.add_argument("--author", required=True)
@@ -267,12 +283,14 @@ def main():
         n = from_feed(a.feed, a.out, a)
     elif a.sitemap:
         n = from_sitemap(a.sitemap, a.out, a)
+    elif a.zip:
+        n = from_zip(a.zip, a.out, a)
     else:
         n = from_folder(a.folder, a.out, a)
     print(f"\n{n} files written to {a.out}")
     if n:
         print("next: check the origin of every file, move what the owner did not write into _excluded/, "
-              "then measure with scripts/ukur_korpus.py")
+              "then measure with scripts/measure_corpus.py")
 
 
 if __name__ == "__main__":

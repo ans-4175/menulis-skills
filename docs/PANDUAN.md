@@ -12,7 +12,15 @@ Daftar isi: [Yang dibutuhkan](#yang-dibutuhkan) · [Pasang](#pasang) · [Istilah
 
 ## Pasang
 
-**Dengan git (disarankan, karena lo akan menyimpan preset di dalam folder skill):**
+**Cara paling ringkas, tanpa clone (butuh Node):**
+
+```bash
+npx skills add ans-4175/menulis-skills
+```
+
+Dijalankan di folder proyek, kedua skill tersalin ke `./.agents/skills/preset-suara` dan `./.agents/skills/tulis-inti`. Untuk semua proyek sekaligus: `npx skills add -g ans-4175/menulis-skills` (tersalin ke `~/.agents/skills/`). Tambah `--copy` bila secara bawaan dibuat tautan dan kamu ingin salinan. Perintah `npx skills list` menampilkan yang terpasang.
+
+**Dengan git (tautan simbolis; cocok kalau mau menyunting repo atau menyimpan preset di dalamnya):**
 
 ```bash
 git clone https://github.com/ans-4175/menulis-skills ~/workspaces/menulis
@@ -20,27 +28,28 @@ cd ~/workspaces/menulis
 ./install.sh
 ```
 
-`install.sh` membuat tautan simbolis: `~/.agents/skills/preset-suara` dan `~/.agents/skills/tulis-inti` mengarah ke folder di repo. Perubahan di repo langsung terlihat oleh agent. `~/.claude/skills` juga diisi untuk Claude Code.
+`install.sh` membuat tautan simbolis `~/.agents/skills/preset-suara` dan `~/.agents/skills/tulis-inti` ke folder di repo, juga `~/.claude/skills` untuk Claude Code. Perubahan di repo langsung terlihat agent. Opsi: `./install.sh --copy` menyalin, `./install.sh --uninstall` menghapus yang dibuat skrip ini. Skrip tidak pernah menimpa folder yang tidak dibuatnya, karena folder itu bisa berisi preset lo sendiri.
 
-**Tanpa git:**
+**Tanpa git dan tanpa Node:**
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/ans-4175/menulis-skills/main/install.sh | bash
 ```
 
-Ini mengunduh salinan, bukan tautan. Cocok untuk mesin yang tidak menyimpan repo.
+Ini mengunduh salinan, bukan tautan.
 
-**Opsi lain:** `./install.sh --copy` menyalin alih-alih menautkan; `./install.sh --uninstall` menghapus yang dibuat skrip ini. Skrip tidak pernah menimpa folder yang tidak dibuatnya, karena folder itu bisa berisi preset lo sendiri.
+**Di mana preset disimpan.** Di dalam folder skill yang terpasang: `…/preset-suara/presets/suara-<nama>-era-<rentang>.md`. Folder itu diabaikan git, jadi aman dari `git pull`. Namun `npx skills update` atau `install.sh` yang dijalankan ulang bisa mengganti isi folder skill. Sebelum memperbarui, salin folder `presets/` ke tempat lain, atau simpan juga salinannya di folder korpus lo.
 
 **Setelah pasang:** restart sesi agent, atau jalankan `/reload`. Cek:
 
 ```bash
-ls -la ~/.agents/skills | grep -E "preset-suara|tulis-inti"
+ls -la ~/.agents/skills | grep -E "preset-suara|tulis-inti"     # pasang global
+ls -la .agents/skills  | grep -E "preset-suara|tulis-inti"     # pasang per proyek
 ```
 
 Lalu coba di agent: `/skill:tulis-inti periksa: "Di era digital yang serba cepat ini, penting untuk diketahui bahwa..."`. Kalau skill merespons, pemasangan selesai.
 
-**Memperbarui:** `git pull` di folder repo. Preset lo di `skills/preset-suara/presets/` tidak terpengaruh karena diabaikan git.
+**Memperbarui:** `npx skills update` (atau `git pull` lalu `./install.sh` untuk pemasangan git). Ingat cadangkan `presets/` lebih dulu.
 
 ## Istilah
 
@@ -59,23 +68,29 @@ Lalu coba di agent: `/skill:tulis-inti periksa: "Di era digital yang serba cepat
 
 ### Langkah 1. Kumpulkan korpus
 
-Satu berkas per tulisan di luar repo, misalnya `~/preset-suara-corpus-<nama>/corpus/<sumber>/`. Skrip `kumpul_korpus.py` membuatnya dari tiga sumber:
+Satu berkas per tulisan di luar repo, misalnya `~/preset-suara-corpus-<nama>/corpus/<sumber>/`. Skrip `collect_corpus.py` membuatnya dari empat sumber: feed, sitemap, folder, atau zip. Semua cara sama saja; pilih yang paling dekat dengan tempat tulisan lo tersimpan.
 
 ```bash
 S=~/.agents/skills/preset-suara/scripts
 
 # feed Blogger (JSON), RSS, atau Atom. Blogger sering hanya memberi ringkasan: tambahkan --full
-python3 $S/kumpul_korpus.py --feed "https://lo.blogspot.com/feeds/posts/default?alt=json&max-results=500" \
+python3 $S/collect_corpus.py --feed "https://lo.blogspot.com/feeds/posts/default?alt=json&max-results=500" \
   --out ~/preset-suara-corpus-lo/corpus/blogspot --author "Nama lo" --full
 
 # sitemap Substack atau WordPress. --language id hanya menyimpan tulisan berbahasa Indonesia
-python3 $S/kumpul_korpus.py --sitemap https://lo.substack.com/sitemap.xml \
+python3 $S/collect_corpus.py --sitemap https://lo.substack.com/sitemap.xml \
   --out ~/preset-suara-corpus-lo/corpus/substack --author "Nama lo" --language id
 
-# folder berisi .txt, .md, atau .html, satu berkas per tulisan
-python3 $S/kumpul_korpus.py --folder ~/Downloads/tulisan-lama \
+# folder berisi .txt, .md, atau .html, satu berkas per tulisan; subfolder ikut dibaca
+python3 $S/collect_corpus.py --folder ~/Downloads/tulisan-lama \
   --out ~/preset-suara-corpus-lo/corpus/tulisan --author "Nama lo"
+
+# arsip zip berisi berkas seperti itu; diekstrak ke folder sementara
+python3 $S/collect_corpus.py --zip ~/Downloads/tulisan-lama.zip \
+  --out ~/preset-suara-corpus-lo/corpus/arsip --author "Nama lo"
 ```
+
+Folder dan zip tidak perlu URL. Yang belum didukung: `.docx` dan `.pdf`. Ekspor dulu ke `.txt` atau `.md` (misalnya dengan pandoc atau "Save as" di aplikasi), lalu arahkan ke folder hasilnya. Nama berkas sebaiknya diawali tanggal `YYYY-MM-DD-judul.md` supaya tanggalnya terbaca; kalau tidak, isi `--published`.
 
 Tanggal diambil dari feed, sitemap, JSON-LD halaman, atau nama berkas yang diawali `YYYY-MM-DD`. Kalau tidak ada, isi `--published`. Berkas yang sudah ada tidak ditimpa, kecuali `--overwrite`.
 
@@ -111,7 +126,7 @@ Baca daftar berkas. Pindahkan yang bukan tulisan lo (artikel orang yang disalin,
 ### Langkah 3. Ukur
 
 ```bash
-python3 $S/ukur_korpus.py \
+python3 $S/measure_corpus.py \
   --group "A-pra-AI=~/preset-suara-corpus-lo/corpus/blogspot" \
   --out ~/preset-suara-corpus-lo/calibrasi/hasil-metrik.csv
 ```

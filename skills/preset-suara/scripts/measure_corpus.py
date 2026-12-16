@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Measure one or more corpus folders with metrik.py (from humanizer-indonesia, MIT).
+"""Measure one or more corpus folders with metrik.py (from humanizer-indonesia, MIT; upstream filename kept).
 
 Usage:
-    python3 scripts/ukur_korpus.py --group "A-pre-AI=corpus/blogspot" \
+    python3 scripts/measure_corpus.py --group "A-pre-AI=corpus/blogspot" \
         --group "M-medium=corpus/medium/ans4175" --out calibrasi/hasil-metrik.csv
 
 Each --group is LABEL=FOLDER; LABEL is free text, FOLDER is scanned recursively for *.md.
