@@ -13,8 +13,6 @@ Repo ini berisi dua skill untuk agent (Claude Code, Codex, pi, Antigravity, Open
 - **`tulis-inti`**. Aturan dasar menulis Indonesia. Sepuluh larangan, sebelas kewajiban, dan uji kalimat yang tidak kelihatan skrip mana pun. Sifatnya seperti guru bahasa yang galak tapi sayang: "quick win" dibuang, "seperti yang kita ketahui" dibuang, "semoga bermanfaat" dibuang. Yang tinggal, kalimat.
 - **`preset-suara`**. Mengukur cara seseorang benar-benar menulis dari korpus tulisannya sendiri, lalu mengubahnya menjadi satu berkas. Sifatnya seperti tukang jahit yang mau bikin baju persis badan. Dia tidak bertanya "kira-kira mau model apa?" Dia megang badan, mengukur, mencatat. Hasilnya bukan "santai tapi tajam". Hasilnya: rata-rata kalimat 11 kata, separuh kalimat pendek-pendek, konektor antarkalimat nol, "tapi" 3,7 per 1.000 kata dan "namun" 0,2.
 
-Style berubah. Preset 2013 bukan preset 2026. Karena itu setiap preset punya **era**, dan penanda era lama dicatat, bukan dipaksakan. Wong yang dulu pakai "bray", sekarang tidak.
-
 ## Dua jenis preset
 
 | `jenis` | Arti | Dipilih otomatis? |
