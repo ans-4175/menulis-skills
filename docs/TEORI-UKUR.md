@@ -2,6 +2,8 @@
 
 Dokumen ini menjelaskan apa yang dihitung `scripts/measure_corpus.py` (bagian band dan bagian profil), mengapa fitur itu yang dipilih, dari teori mana, dan di mana batasnya. Untuk cara menjalankan, lihat [PANDUAN.md](PANDUAN.md). Untuk sumber dengan penanda mutu, lihat `skills/preset-suara/references/SUMBER.md`.
 
+Contoh angka di dokumen ini diambil dari tiga korpus pra-AI bahasa Indonesia dari tiga penulis (esai, cerita, nawala) yang kami ukur dengan skrip ini. Pemiliknya disebut suara A, suara B, dan suara C.
+
 Satu prinsip sebelum semuanya: **fitur yang baik untuk preset adalah fitur yang bisa lo tulis dengan sengaja.** Fitur yang tidak bisa dilatih (misalnya rasio kata yang hanya muncul sekali) berguna untuk mendeteksi siapa penulisnya, tetapi tidak berguna untuk menulis seperti dia. Karena itu tidak semua fitur stylometri masuk.
 
 ## 1. Dua lapis pengukuran
@@ -29,7 +31,7 @@ Band menjawab "seberapa panjang dan seberapa bervariasi kalimatnya". Profil menj
 
 **Teori:** Halliday & Hasan (1976) membedakan lima alat kohesi: reference, substitution, ellipsis, conjunction, lexical cohesion. Teks yang mengalir bisa bersambung tanpa konjungsi sama sekali, lewat pengulangan kata kunci dan klitik -nya (lexical cohesion dan reference). Survei Terčon & Dobrovoljc (2025, 44 studi) menemukan teks model justru lebih sedikit memakai however, but, because, if daripada manusia; Jadi yang membedakan bukan jumlah konjungsi, melainkan apakah konjungsinya menyebut hubungan nyata. Markey dkk. (2024) menyebut teks ChatGPT "dense and disconnected".
 
-**Cara baca:** adversatif tinggi (Ans: 12,9 per 1.000, terutama "tapi") menandai tulisan yang banyak membalik klaim. Temporal tinggi (Agus: 16,2, "saat", "sampai") menandai narasi berurutan waktunya. Adversatif rendah dengan seruan tinggi (Okki) menandai sarkasme sekali sabet, bukan perdebatan.
+**Cara baca:** pada tiga korpus itu, adversatif tertinggi 12,9 per 1.000 kata (suara A, terutama "tapi"), temporal tertinggi 16,2 (suara B, "saat", "sampai"), dan adversatif terendah 4,9 bersama seruan tertinggi (suara C). Adversatif tinggi menandai tulisan yang banyak membalik klaim; temporal tinggi menandai narasi berurutan waktunya; adversatif rendah dengan seruan tinggi menandai sarkasme sekali sabet, bukan perdebatan.
 
 **Batas:** daftar konjungsi adalah kandidat, bukan kamis lengkap. Tambahkan sesuai korpus.
 
@@ -39,7 +41,7 @@ Band menjawab "seberapa panjang dan seberapa bervariasi kalimatnya". Profil menj
 
 **Teori:** Mosteller & Wallace (1964) membedakan penulis federalist lewat frekuensi kata tugas; Burrows' Delta (2002) memakai 100 sampai 200 kata paling sering dan sampai kini jadi dasar authorship attribution. Pennebaker dkk. menunjukkan kata tugas membawa sebagian besar sinyal gaya dan psikologis. Graphite (2026): panjang kata dan kepadatan kata tugas adalah dua di antara sedikit fitur yang arahnya konsisten di semua model dan versi.
 
-**Cara baca:** "kita" 19,5 pada Ans, "saya" 44,7 pada Agus, "kamu" 6,5 pada Okki: siapa yang diajak bicara dan dari posisi mana. Partikel "sih", "lho", "hehe" lebih banyak pada Okki; "dong", "deh", "kok" pada Ans era blog.
+**Cara baca:** "kita" 19,5 per 1.000 kata pada suara A, "saya" 44,7 pada suara B, "kamu" 6,5 pada suara C. Angka itu menunjukkan siapa yang diajak bicara dan dari posisi mana. Partikel seperti "sih" dan "lho" bisa puluhan kali lebih sering pada satu penulis dan nyaris nol pada yang lain; itu perbedaan era dan register, bukan norma.
 
 **Batas:** frekuensi kata tugas bergantung register dan era. Bandingkan dalam satu era dan satu register.
 
@@ -58,7 +60,7 @@ Band menjawab "seberapa panjang dan seberapa bervariasi kalimatnya". Profil menj
 5. Kalimat boilerplate yang muncul di banyak dokumen (pengumuman berlangganan, salam penutup) dibuang, minimal 3 dokumen atau 20% korpus.
 6. Markdown dan URL dibuang.
 
-**Cara baca:** kata khas memuat kosakata genre ("nawala", "berlangganan", "pekan" untuk nawala) dan kosakata pribadi ("kawan", "semacam", "ujar" untuk Agus). Pisahkan keduanya saat menulis penanda.
+**Cara baca:** kata khas memuat kosakata genre ("edisi", "berlangganan" pada nawala) dan kosakata pribadi (kata sapaan dan kata pengantar dialog pada penulis cerita). Pisahkan keduanya saat menulis penanda.
 
 **Batas:** pembandingnya korpus lain di run yang sama. Untuk satu korpus, sediakan korpus pembanding sendiri (penulis lain dengan genre serupa).
 
@@ -68,23 +70,23 @@ Band menjawab "seberapa panjang dan seberapa bervariasi kalimatnya". Profil menj
 
 **Teori:** struktur informasi given-new (Prince 1981; Firbas 1959): kalimat enak dibaca bila dibuka yang sudah dikenal dan ditutup yang baru. Rantai leksikal adalah proksi untuk itu: irisan kata isi tinggi berarti kalimat berikutnya berdiri di atas kalimat sebelumnya (Hoey 2005, lexical priming). Tipe pembuka dan penutup mengangkat tell yang hanya terlihat di struktur: pembuka formula (D1 humanizer), topic sentence di tiap paragraf (D5), penutup punchline (D2), dan yang sebaliknya, pembuka adegan dan penutup salam sebagai penanda suara.
 
-**Cara baca:** paragraf 87 kata dan 8,6 kalimat (Ans) adalah paragraf esai; 26 kata dan 2 kalimat (Agus, Okki) adalah paragraf media sosial yang berjalan lewat dialog atau pernyataan pendek. 30% penutup pukulan pendek adalah ciri, bukan kebetulan.
+**Cara baca:** paragraf 87 kata dan 8,6 kalimat (suara A) adalah paragraf esai; 26 kata dan 2 kalimat (suara B dan suara C) adalah paragraf pendek yang berjalan lewat dialog atau pernyataan pendek. Tiga dari sepuluh paragraf ditutup kalimat pendek tujuh kata ke bawah pada suara B dan suara C; itu ciri, bukan kebetulan.
 
 **Batas:** tipe pembuka dan penutup adalah heuristik (daftar penanda waktu dan tempat, panjang kalimat terakhir, daftar salam). Tingkatkan daftarnya bila korpus lo memakai penanda lain.
 
 ## 7. Sikap (profil)
 
-**Apa:** kata ganti orang per 1.000 kata; pertanyaan dan seruan per 1.000 kata; hedge (mungkin, sepertinya, agak); booster (sangat, banget, memang); interjeksi (Asuuuu, Waduh, hehe, lho); penanda opini (menurut saya, buat saya).
+**Apa:** kata ganti orang per 1.000 kata; pertanyaan dan seruan per 1.000 kata; hedge (mungkin, sepertinya, agak); booster (sangat, banget, memang); interjeksi (waduh, aduh, hehe, lho); penanda opini (menurut saya, buat saya).
 
-**Teori:** metadiscourse (Hyland 2005) memisahkan sumber interaktif (transisi, penanda) dari sikap (hedge, booster, sikap, keterlibatan pembaca). Biber (2006) memisahkan stance epistemik, sikap, dan gaya. Graphite (2026): manusia memakai I, we, you, kontraksi, dan tanda seru jauh lebih banyak daripada semua model; Jiang & Hyland (2024): ChatGPT kekurang bundle stance dan engagement. Interjeksi dihitung longgar (regex, ejaan tidak persis) karena ejaannya memang bervariasi ("Asuuuuu", "asuu", "asuuul") dan itu bagian dari suaranya.
+**Teori:** metadiscourse (Hyland 2005) memisahkan sumber interaktif (transisi, penanda) dari sikap (hedge, booster, sikap, keterlibatan pembaca). Biber (2006) memisahkan stance epistemik, sikap, dan gaya. Graphite (2026): manusia memakai I, we, you, kontraksi, dan tanda seru jauh lebih banyak daripada semua model; Jiang & Hyland (2024): ChatGPT kekurang bundle stance dan engagement. Interjeksi dihitung longgar (regex, ejaan tidak persis) karena ejaannya memang bervariasi ("aduh", "aduuuh", "aduhai") dan itu bagian dari suaranya.
 
-**Cara baca:** "saya" 44,7 dan booster 18,6 (Agus): narator orang pertama yang menegaskan. Seruan 10,2 dan interjeksi hehe 2,0 (Okki): ekspresif. Hedge 8,3 dan "kita" 19,5 (Ans): mengajak bernalar bersama.
+**Cara baca:** "saya" 44,7 dan booster 18,6 per 1.000 kata (suara B): narator orang pertama yang menegaskan. Seruan 10,2 dan interjeksi 4,4 (suara C): ekspresif. Hedge 8,3 dan "kita" 19,5 (suara A): mengajak bernalar bersama.
 
 ## 8. Ritme tambahan (profil)
 
 **Apa:** panjang kata rata-rata (huruf), suku kata per kata (vokal berkelompok, pendekatan bahasa Indonesia), koma per 100 kata, persen kalimat didominasi bahasa Inggris, kata bahasa Inggris per 100 kata.
 
-**Teori:** panjang kata adalah salah satu dari sedikit fitur yang arahnya konsisten di semua model (Graphite 2026: manusia 4,9 huruf, model 5,2 sampai 5,7). Kepadatan koma memperlihatkan cara merangkai klausa: koma banyak berarti banyak sisipan dan koordinasi, bukan subordinasi. Rasio bahasa Inggris mengukur code-switching (Poplack 1980): Okki 4,2 per 100 kata, Ans 0,3, Agus 0,1.
+**Teori:** panjang kata adalah salah satu dari sedikit fitur yang arahnya konsisten di semua model (Graphite 2026: manusia 4,9 huruf, model 5,2 sampai 5,7). Kepadatan koma memperlihatkan cara merangkai klausa: koma banyak berarti banyak sisipan dan koordinasi, bukan subordinasi. Rasio bahasa Inggris mengukur code-switching (Poplack 1980): pada tiga korpus itu 4,2 per 100 kata pada suara C, 0,3 pada suara A, 0,1 pada suara B.
 
 **Batas:** suku kata dihitung dari vokal berkelompok, bukan kamus suku kata; cukup untuk membandingkan, tidak untuk ejaan.
 

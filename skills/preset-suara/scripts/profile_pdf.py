@@ -66,7 +66,7 @@ for k in order:
 sections.append(f'''<h2>2. Diksi</h2>
 <h3>Kata isi yang paling sering</h3><div class="cols3">{top_html}</div>
 <h3>Kata khas dibanding dua suara lain (log-likelihood)</h3><div class="cols3">{kw_html}</div>
-<p class="note">Kata khas memuat kosakata genre juga: "nawala", "berlangganan" milik Okki adalah genre nawala, bukan hanya suara. Nama diri sudah dibuang. Imbuhan digabung bila bentuk dasarnya muncul di korpus.</p>
+<p class="note">Kata khas memuat kosakata genre juga: kata yang menandai medium (rubrik, sapaan pembaca, salam) bukan hanya suara. Nama diri sudah dibuang. Imbuhan digabung bila bentuk dasarnya muncul di korpus.</p>
 <h3>Jauh lebih jarang dipakai dibanding dua suara lain</h3><div class="cols3">{und_html}</div>''')
 
 # 3 kata tugas

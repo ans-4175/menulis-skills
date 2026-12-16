@@ -196,7 +196,7 @@ Skill yang lo sebut terakhir dimuat bersama skill pertama dalam satu putaran. Ka
 /skill:tulis-inti periksa: <teks>
 ```
 
-**Memakai suara target** (suara orang lain): sebut namanya, misalnya `suara-okki-sutanto-era-2022-2023`. Skill tidak akan memilihnya sendiri. Hasilnya tulisan lo, bukan tulisan bernama pemilik suara.
+**Memakai suara target** (suara orang lain): sebut namanya, misalnya `suara-nama-penulis-era-2020-2023`. Skill tidak akan memilihnya sendiri. Hasilnya tulisan lo, bukan tulisan bernama pemilik suara.
 
 **Urutan yang disarankan** untuk tulisan penting: `tulis-inti` (aturan dasar) → `preset-suara` PAKAI (suara) → draf → `preset-suara` AUDIT (rentang) → `ai-slop-checker` (kepadatan pola) → sunting tangan.
 
