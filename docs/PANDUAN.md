@@ -161,7 +161,7 @@ Baca draf. Untuk tiap penanda: "ya, saya memang begitu" atau "nggak, saya tidak 
 Preset belum terbukti sebelum dipakai menulis.
 
 1. **Brief.** Satu topik yang lo memang mau tulis, dengan audiens dan fakta yang boleh dipakai. Kunci faktanya supaya dua draf sebanding.
-2. **Dua atau tiga draf dari brief yang sama.** Draf A tanpa preset. Draf B dengan preset, semua penanda yang cocok. Draf C (opsional) dengan preset tanpa penanda [era] dan [X], untuk tulisan era sekarang.
+2. **Dua atau tiga draf dari brief yang sama.** Draf A tanpa preset. Draf B dengan preset, semua penanda yang cocok. Draf C (opsional) dengan preset tanpa penanda [era] dan [X], untuk tulisan era sekarang. Cara kedua, lebih bersih untuk suara target: tulis draf A lebih dulu, lalu tulis ulang isinya dengan preset. Isi sama, suara berbeda.
 3. **Peta penanda.** Agent menandai penanda mana yang melahirkan tiap kalimat di B dan C.
 4. **Lo menandai per kalimat**, tanpa melihat peta dulu: ✓ kayak saya, ✗ bukan saya, ? boleh.
 5. **Baca hasil.** Kalimat ✗ ditelusuri ke penandanya; penanda yang melahirkan ✗ dua kali diturunkan ([K] menjadi [T]) atau dihapus. Kalimat ✓ tanpa penanda yang jelas dicari contohnya di korpus; tidak ketemu berarti bukan penanda. Draf C lebih banyak ✓ daripada B berarti penanda era memang bukan target.
@@ -169,6 +169,8 @@ Preset belum terbukti sebelum dipakai menulis.
 7. **Simpan.** Draf yang lo setujui, setelah suntingan lo, disimpan ke korpus baru (`corpus/era-<tahun>/`). Itu korpus preset era berikutnya. Ubah `status` di frontmatter menjadi `aktif`.
 
 Perintah ke agent: `/skill:preset-suara uji suara-lo-era-2014-2022 dengan brief: <topik, audiens, fakta>`.
+
+Sesudah menandai, ukur tiap draf terhadap korpus suaranya (perintahnya di bagian Periksa draf). Angka menunjukkan penanda yang dipakai lebih sering daripada di korpus, dan suara mana yang paling dekat ke draf itu. Angka tidak menggantikan penilaian lo.
 
 ## Pakai
 
@@ -221,6 +223,17 @@ Baca hasilnya begini:
 
 Register untuk `metrik.py`: `semiformal` (blog, opini, LinkedIn), `akademik` (paper, laporan), `ajar` (bahan ajar).
 
+**Membandingkan draf dengan korpus secara langsung** (butuh CSV dan profil dari Langkah 3):
+
+```bash
+python3 ~/.agents/skills/preset-suara/scripts/compare_draft.py \
+  --corpus-csv ~/preset-suara-corpus-lo/calibrasi/hasil-metrik.csv \
+  --corpus-profile ~/preset-suara-corpus-lo/calibrasi/profil.json \
+  --draft "Draf B=A-pra-AI:~/draf-b.md" --out ~/uji.json --pdf ~/uji.pdf --texts
+```
+
+`A-pra-AI` adalah nama kelompok yang lo pakai di Langkah 3. Tiga keluaran: baris **band** (draf di dalam atau di luar rentang tulisan korpus yang ≥400 kata), baris **profil** (tingkat pemakaian draf dibanding korpus: sesuai, lebih tinggi, lebih rendah, dengan rentang Poisson untuk panjang draf), dan **jarak** draf ke tiap korpus. Baca yang "lebih tinggi" sebagai penanda yang dipakai berlebihan, dan "lebih rendah" sebagai yang belum muncul. Cara hitungnya dan batasnya: [TEORI-UKUR.md](TEORI-UKUR.md), bagian 9.
+
 ## Gabung dengan skill lain
 
 - **Skill menulis yang sudah lo punya** tidak perlu diubah. Sebut `preset-suara` di permintaan, atau tambahkan satu baris pemanggil di skill itu.
@@ -243,7 +256,7 @@ Untuk preset genre (struktur medium), boleh. Untuk preset suara, tidak: yang ter
 Cara kalibrasinya bisa. Aturan `tulis-inti` dan daftar "bukan suara ini" khusus bahasa Indonesia.
 
 **Kenapa tidak ada skor detektor AI?**
-Karena bukan tujuan. Mengejar skor membuat prosa lebih buruk (lihat `references/SUMBER.md`). Preset diukur dengan rentang dan ditilai lo.
+Karena bukan tujuan. Mengejar skor membuat prosa lebih buruk (lihat `references/SUMBER.md`). Preset diukur dengan rentang dan dinilai lo.
 
 **Bagaimana membagikan repo tanpa membagikan preset?**
 Sudah begitu. `skills/preset-suara/presets/suara-*.md` ada di `.gitignore`. Yang ikut repo hanya mesinnya.
@@ -259,3 +272,4 @@ Cek tautan simbolis ada, restart sesi atau `/reload`, lalu panggil dengan `/skil
 - Prosedur lengkap untuk agent: `skills/preset-suara/README.md`
 - Aturan dasar menulis: `skills/tulis-inti/SKILL.md` dan `references/` di dalamnya
 - Sumber riset dengan penanda mutu: `skills/*/references/SUMBER.md`
+- Apa yang diukur, teorinya, dan batasnya: [TEORI-UKUR.md](TEORI-UKUR.md)

@@ -90,14 +90,28 @@ Band menjawab "seberapa panjang dan seberapa bervariasi kalimatnya". Profil menj
 
 **Batas:** suku kata dihitung dari vokal berkelompok, bukan kamus suku kata; cukup untuk membandingkan, tidak untuk ejaan.
 
-## 9. Yang sengaja tidak dihitung
+## 9. Memeriksa satu draf terhadap korpusnya
+
+`scripts/compare_draft.py` membandingkan satu atau beberapa draf dengan korpus suaranya. Tiga keluaran.
+
+**Band.** Tiap metrik draf (rerata dan simpangan baku panjang kalimat, persen kalimat pendek dan panjang, konektor, verba ringan, merupakan, pemadat, adalah, kalimat pendek lepas, triplet, dash, penyangkalan) dicek terhadap minimum, median, dan maksimum tulisan korpus yang ≥400 kata. "Di dalam" berarti draf jatuh di antara tulisan pemilik sendiri. Ini uji paling adil untuk satu teks, karena pembandingnya dokumen-dokumen, bukan rata-rata.
+
+**Profil.** Tingkat pemakaian draf dibandingkan dengan tingkat korpus. Untuk ukuran berupa cacah (kata ganti, konjungsi, seruan, interjeksi) dipakai rentang Poisson 95 persen untuk panjang draf: dengan laju korpus λ per 1.000 kata dan draf sepanjang W kata, diharapkan λ·W/1.000 kemunculan dengan simpangan baku √λ. Draf 500 kata tidak bisa punya "7,3 tapi per 1.000" yang presisi; ia bisa punya dua sampai enam. Untuk rerata (panjang kata, kata per paragraf) dipakai toleransi relatif 15 sampai 30 persen. Untuk persen (paragraf berdialog) dipakai ±20 poin, sebab satu paragraf sudah 12 poin pada draf delapan paragraf.
+
+**Jarak.** Vektor 28 fitur profil (kata tugas, konjungsi per kategori, sikap, paragraf, ritme) diubah menjadi selisih logaritmik per fitur, dihaluskan dengan setengah rata-rata korpus, lalu dirata-ratakan. Hasilnya satu angka per pasangan: draf ke tiap korpus, dan korpus ke korpus sebagai pembanding. Draf yang ditulis dengan preset suara B seharusnya paling dekat ke korpus B.
+
+**Batas.** Satu draf pendek punya rentang yang lebar; angkanya indikatif, bukan uji signifikansi. Genre draf (misalnya unggahan media sosial) berbeda dari genre korpus (esai, nawala), jadi sebagian yang keluar dari rentang adalah efek genre, bukan suara. Jarak merata-ratakan banyak fitur, jadi satu fitur yang jauh berbeda tidak mendominasi; ia juga tidak menunjukkan fitur mana yang menyimpang. Itu tugas tabel band dan profil.
+
+Angka di sini tidak memutuskan. Ia menunjukkan penanda mana yang dipakai terlalu sering dan mana yang belum muncul. Pemilik suara membaca kalimatnya.
+
+## 10. Yang sengaja tidak dihitung
 
 - **Fitur Biber 66 leksiko-gramatikal dan T-unit** (Hunt 1965): butuh tagger dan parser bahasa Indonesia (dependensi). Hasilnya kuat untuk riset (Reinhart dkk. 2025 memakainya), tetapi menambah dependensi berat dan fiturnya sulit ditulis dengan sengaja. Ditolak untuk sekarang.
 - **Perplexity, surprisal, burstiness detektor:** berguna untuk mengetahui asal teks, bukan untuk menulis. Preset tidak mengejar skor detektor (Goodhart; lihat SUMBER.md).
 - **Hapax legomena, type-token ratio, MTLD:** tidak bisa dilatih; hanya untuk deteksi.
 - **Nama diri:** dibuang dari kata khas; tokoh tetap (Kalis, Bapak) tetap terlihat sebagai penanda saat dibaca, bukan sebagai angka.
 
-## 10. Dari angka ke preset
+## 11. Dari angka ke preset
 
 Angka tidak menulis preset. Urutannya:
 

@@ -47,4 +47,4 @@ for NAME in "${NAMES[@]}"; do
     fi
   done
 done
-echo "done. Restart your agent session, then run /preset-suara or /tulis-inti."
+echo "done. Restart your agent session, then run /skill:preset-suara or /skill:tulis-inti."

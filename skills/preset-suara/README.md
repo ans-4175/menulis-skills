@@ -11,10 +11,12 @@ skills/preset-suara/
   SKILL.md                       mode: KALIBRASI, PAKAI, AUDIT, UJI
   README.md                      berkas ini
   presets/                       suara-*.md milik pengguna; presets/README.md cara menambah
-  template/suara-template.md     kerangka kosong
+  template/template-preset-suara.md  kerangka kosong
   scripts/metrik.py              pengukur satu draf (MIT, dari humanizer-indonesia v1.4)
-  scripts/collect_corpus.py       feed atau folder → berkas korpus dengan frontmatter
-  scripts/measure_corpus.py         mengukur satu folder korpus, merangkum rentang
+  scripts/collect_corpus.py      feed, sitemap, folder, atau zip → berkas korpus dengan frontmatter
+  scripts/measure_corpus.py      folder korpus → CSV, rentang, dan profil (--profile-out)
+  scripts/compare_draft.py       draf terhadap korpus: band, profil, dan jarak ke tiap korpus
+  scripts/profile_pdf.py         profil JSON → PDF pembanding antar-kelompok
   references/                    peta human-noise-injection, sumber riset
 ```
 
@@ -173,6 +175,7 @@ Preset belum terbukti sebelum dipakai menulis. Uji dengan satu brief nyata.
    - Draf A: tanpa preset (aturan inti saja).
    - Draf B: dengan preset, semua penanda yang cocok.
    - Draf C (opsional): dengan preset tetapi tanpa penanda [K-era] dan [X], untuk tulisan era sekarang.
+   - Cara kedua, lebih bersih untuk suara target: tulis draf A lebih dulu, lalu tulis ulang isinya dengan preset. Isi sama, suara berbeda. Penilaian pemilik tidak terganggu perbedaan isi.
 3. **Peta penanda.** Di draf B dan C, tandai penanda mana yang melahirkan tiap kalimat (contoh: `[2.2 tapi] [2.6 analogi]`). Kalimat tanpa penanda ditandai `[inti]`.
 4. **Pemilik menandai per kalimat:** ✓ "kayak saya", ✗ "bukan saya", ? "boleh". Jangan membaca peta penanda dulu; tandai dulu, baru cocokkan.
 5. **Baca hasil.**
@@ -180,6 +183,7 @@ Preset belum terbukti sebelum dipakai menulis. Uji dengan satu brief nyata.
    - Kalimat ✓ dari `[inti]` → tidak perlu penanda; bagus.
    - Kalimat ✓ tanpa penanda yang jelas → kandidat penanda baru; kembali ke korpus cari contohnya. Tidak ketemu? Bukan penanda, hanya kebetulan.
    - Draf C lebih banyak ✓ daripada B untuk tulisan era sekarang → penanda [K-era] memang bukan target; bagus.
+   - Ukur juga tiap draf terhadap korpus suaranya dengan `scripts/compare_draft.py` (lihat Mode AUDIT). Angka tidak memutuskan; ia menunjukkan penanda yang dipakai lebih sering daripada di korpus, dan suara mana yang paling dekat.
 6. **Ulangi** dengan brief kedua bila masih ada penanda yang melahirkan ✗. Berhenti saat ✓ dominan dan tidak ada ✗ dari penanda yang sama dua kali.
 7. **Simpan hasil.** Draf yang disetujui pemilik, setelah suntingannya, jadi korpus era baru. Status preset: `aktif`.
 
@@ -204,6 +208,14 @@ Saat menulis:
 3. Laporkan baris di luar rentang sebagai temuan `VP`, misalnya `VP: simpangan baku 3,1; rentang 3,7 sampai 8,0`. Sebutkan penanda yang mungkin melahirkan kalimat contoh.
 4. Laporkan juga penanda preset yang muncul melebihi frekuensi korpusnya (misalnya tiga salam dalam satu teks).
 5. Masuk rentang, berhenti. Sisanya penilaian manusia.
+6. Untuk membandingkan draf dengan korpus pemiliknya secara langsung:
+
+   ```bash
+   python3 scripts/compare_draft.py --corpus-csv hasil-metrik.csv --corpus-profile profil.json \
+     --draft "Draf B=LABEL:~/draf-b.md" --draft "Draf A=LABEL:~/draf-a.md" --out uji.json --pdf uji.pdf
+   ```
+
+   `LABEL` adalah nama kelompok di CSV dan JSON. Tiga keluaran: **band** (draf di dalam rentang tulisan korpus atau tidak), **profil** (tingkat pemakaian draf dibanding korpus, dengan rentang Poisson untuk panjang draf), dan **jarak** (draf ke tiap korpus, dengan jarak antar-korpus sebagai pembanding). Penanda yang muncul jauh lebih sering daripada di korpus adalah temuan.
 
 ## Aturan yang tidak boleh dilanggar
 
@@ -217,4 +229,4 @@ Saat menulis:
 
 ## Kredit
 
-`scripts/metrik.py` disalin dari [humanizer-indonesia](https://github.com/adhiprib/humanizer-indonesia) v1.4 (MIT, Pribadi Mumpuni Adhi). Lisensi disertakan di `scripts/LICENSE-humanizer-indonesia.txt`. Riset di balik rentang dan penanda: `references/SUMBER.md`.
+`scripts/metrik.py` disalin dari [humanizer-indonesia](https://github.com/adhiprib/humanizer-indonesia) v1.4 (MIT, Pribadi Mumpuni Adhi). Lisensi disertakan di `scripts/LICENSE-humanizer-indonesia.txt`. Riset di balik rentang dan penanda: `references/SUMBER.md`. Penjelasan tiap ukuran dan teorinya: `docs/TEORI-UKUR.md` di akar repo.

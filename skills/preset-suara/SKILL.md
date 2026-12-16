@@ -46,6 +46,7 @@ Voice and genre are different presets. Voice is who writes; genre is which mediu
 | `scripts/collect_corpus.py` | Building the corpus: feed (Blogger JSON, RSS, Atom), sitemap, or a folder of txt/md/html into one file per piece with frontmatter |
 | `scripts/measure_corpus.py` | Measuring corpus folders: min/median/max per group (CSV) and, with `--profile-out`, a JSON profile: diction and keywords, function words, conjunction categories, paragraph shape, stance, rhythm |
 | `scripts/profile_pdf.py` | Profile JSON to a side-by-side comparison PDF (needs weasyprint) |
+| `scripts/compare_draft.py` | Drafts against their corpus: band rows (min/median/max of full pieces), profile rows (Poisson check for one short text), distance to every corpus; optional PDF |
 | `scripts/metrik.py` | Measuring one draft against a register (`semiformal`, `akademik`, `ajar`). MIT, from humanizer-indonesia |
 | `references/peta-human-noise-injection.md` | Where each technique of a retired "humanizer" skill went: into the owner's preset, into the core rules, or dropped. Indonesian |
 | `references/SUMBER.md` | The research behind the bands, markers and rules. Indonesian |
@@ -65,6 +66,7 @@ After the draft:
 Invoke preset-suara AUDIT.
 Run scripts/metrik.py on the draft (--preset semiformal unless the register says otherwise),
 compare every row with the preset's band, report rows outside the band as VP findings.
+When the corpus CSV and profile exist, also run scripts/compare_draft.py; read "lebih tinggi" as a marker overused.
 ```
 
 ## Calibrating, the short version
