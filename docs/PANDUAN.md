@@ -1,0 +1,244 @@
+# Panduan: pasang, bikin preset, pakai
+
+Dokumen ini pendamping [README](../README.md). README menjelaskan kenapa; di sini caranya. Kalau agent lo yang baca, arahkan ke berkas ini dan ke `skills/preset-suara/README.md`.
+
+Daftar isi: [Yang dibutuhkan](#yang-dibutuhkan) · [Pasang](#pasang) · [Istilah](#istilah) · [Bikin preset](#bikin-preset-kalibrasi) · [Tinjau dan uji](#tinjau-dan-uji) · [Pakai](#pakai) · [Periksa draf](#periksa-draf-audit) · [Gabung dengan skill lain](#gabung-dengan-skill-lain) · [Pertanyaan umum](#pertanyaan-umum)
+
+## Yang dibutuhkan
+
+- Python 3.10 atau baru. Tanpa pip, tanpa dependensi.
+- Agent yang membaca `~/.agents/skills` atau `~/.claude/skills`: Claude Code, Codex, pi, Antigravity, OpenCode. Semua skill di repo ini memakai format Agent Skills (berkas `SKILL.md`).
+- Koneksi internet hanya untuk langkah mengumpulkan korpus dari feed atau sitemap.
+
+## Pasang
+
+**Dengan git (disarankan, karena lo akan menyimpan preset di dalam folder skill):**
+
+```bash
+git clone https://github.com/ans-4175/menulis-skills ~/workspaces/menulis
+cd ~/workspaces/menulis
+./install.sh
+```
+
+`install.sh` membuat tautan simbolis: `~/.agents/skills/preset-suara` dan `~/.agents/skills/tulis-inti` mengarah ke folder di repo. Perubahan di repo langsung terlihat oleh agent. `~/.claude/skills` juga diisi untuk Claude Code.
+
+**Tanpa git:**
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/ans-4175/menulis-skills/main/install.sh | bash
+```
+
+Ini mengunduh salinan, bukan tautan. Cocok untuk mesin yang tidak menyimpan repo.
+
+**Opsi lain:** `./install.sh --copy` menyalin alih-alih menautkan; `./install.sh --uninstall` menghapus yang dibuat skrip ini. Skrip tidak pernah menimpa folder yang tidak dibuatnya, karena folder itu bisa berisi preset lo sendiri.
+
+**Setelah pasang:** restart sesi agent, atau jalankan `/reload`. Cek:
+
+```bash
+ls -la ~/.agents/skills | grep -E "preset-suara|tulis-inti"
+```
+
+Lalu coba di agent: `/skill:tulis-inti periksa: "Di era digital yang serba cepat ini, penting untuk diketahui bahwa..."`. Kalau skill merespons, pemasangan selesai.
+
+**Memperbarui:** `git pull` di folder repo. Preset lo di `skills/preset-suara/presets/` tidak terpengaruh karena diabaikan git.
+
+## Istilah
+
+| Istilah | Arti |
+|---|---|
+| preset | satu berkas `suara-<nama>-era-<rentang>.md` yang menjelaskan cara seseorang menulis, diukur dari korpusnya |
+| korpus | kumpulan tulisan asli orang itu, satu berkas per tulisan, dengan frontmatter |
+| rentang | nilai minimum sampai maksimum metrik yang benar-benar muncul di korpus (bukan norma ideal) |
+| penanda | kebiasaan tulisan yang disertai kalimat asli dari korpus dan jumlah dokumen; ditandai [K] [S] [era] [T] [X] |
+| daftar "bukan suara ini" | pola yang tidak pernah muncul di korpus; kalau muncul di draf, itu sisipan model |
+| `jenis` | `suara sendiri` (tulisan lo) atau `suara target` (suara orang lain yang lo pelajari) |
+| era | rentang tahun preset. Style berubah; era baru berarti preset baru |
+| mode | KALIBRASI, PAKAI, AUDIT, UJI |
+
+## Bikin preset (KALIBRASI)
+
+### Langkah 1. Kumpulkan korpus
+
+Satu berkas per tulisan di luar repo, misalnya `~/preset-suara-corpus-<nama>/corpus/<sumber>/`. Skrip `kumpul_korpus.py` membuatnya dari tiga sumber:
+
+```bash
+S=~/.agents/skills/preset-suara/scripts
+
+# feed Blogger (JSON), RSS, atau Atom. Blogger sering hanya memberi ringkasan: tambahkan --full
+python3 $S/kumpul_korpus.py --feed "https://lo.blogspot.com/feeds/posts/default?alt=json&max-results=500" \
+  --out ~/preset-suara-corpus-lo/corpus/blogspot --author "Nama lo" --full
+
+# sitemap Substack atau WordPress. --language id hanya menyimpan tulisan berbahasa Indonesia
+python3 $S/kumpul_korpus.py --sitemap https://lo.substack.com/sitemap.xml \
+  --out ~/preset-suara-corpus-lo/corpus/substack --author "Nama lo" --language id
+
+# folder berisi .txt, .md, atau .html, satu berkas per tulisan
+python3 $S/kumpul_korpus.py --folder ~/Downloads/tulisan-lama \
+  --out ~/preset-suara-corpus-lo/corpus/tulisan --author "Nama lo"
+```
+
+Tanggal diambil dari feed, sitemap, JSON-LD halaman, atau nama berkas yang diawali `YYYY-MM-DD`. Kalau tidak ada, isi `--published`. Berkas yang sudah ada tidak ditimpa, kecuali `--overwrite`.
+
+Hasilnya berkas Markdown dengan frontmatter:
+
+```yaml
+---
+title: "Judul"
+source: "https://..."
+published: 2014-01-20
+created: 2026-12-15
+author:
+  - "Nama lo"
+ai_assisted: false
+tier_note: "A (no AI; check date and origin before using as a band)"
+words: 846
+tags:
+  - "corpus-voice"
+---
+```
+
+Syarat korpus untuk preset **suara**:
+
+- Tulisan tanpa AI, atau yang lo nyatakan ditulis tanpa AI. Tanggal wajib.
+- Bukan kutipan, terjemahan, rekaman, atau rekapan orang lain. Bukan puisi, kalau lo akan menulis prosa.
+- Minimal 10 dokumen, idealnya 15 sampai 30, total 10.000 kata ke atas.
+- Tulisan yang ditulis bersama AI lalu lo sunting boleh dipakai untuk preset **genre**, tidak untuk preset suara.
+
+### Langkah 2. Pisahkan pengecualian
+
+Baca daftar berkas. Pindahkan yang bukan tulisan lo (artikel orang yang disalin, puisi, tugas dengan register lain, rekaman) ke `corpus/<sumber>/_excluded/` dan tulis alasannya di `tier_note`. Skrip pengukur melewati folder itu.
+
+### Langkah 3. Ukur
+
+```bash
+python3 $S/ukur_korpus.py \
+  --group "A-pra-AI=~/preset-suara-corpus-lo/corpus/blogspot" \
+  --out ~/preset-suara-corpus-lo/calibrasi/hasil-metrik.csv
+```
+
+Keluaran: CSV per berkas, lalu ringkasan min/median/maks per kelompok. Berkas di bawah 8 kalimat tidak ikut ringkasan. Bila korpus lo punya dua era, ukur sebagai dua kelompok supaya pergeserannya kelihatan.
+
+### Langkah 4. Tetapkan rentang
+
+- Pakai dokumen yang ≥400 kata. Dokumen pendek melebar artifisial.
+- Rentang = min sampai maks setelah outlier dibuang, atau p10 sampai p90 untuk korpus besar.
+- Tulisan lo sendiri harus lulus. Kalau ambang bawaan `metrik.py` (korpus penulis lain, register akademik) menandai tulisan lo, rentang korpus lo yang dipakai.
+- Catat arahnya: lebih pendek atau lebih panjang, lebih kencang atau lebih longgar daripada ambang bawaan.
+
+### Langkah 5. Serahkan ke agent
+
+```text
+/skill:preset-suara kalibrasi korpus di ~/preset-suara-corpus-lo/corpus/blogspot, era 2014-2022, pemilik "Nama lo"
+```
+
+Agent membaca korpus, menghitung penanda kandidat (berapa dokumen memuatnya, frekuensi per 1.000 kata), menandai keyakinannya, dan menulis draf preset dari `skills/preset-suara/template/template-preset-suara.md` ke `skills/preset-suara/presets/suara-lo-era-2014-2022.md` dengan status `DRAFT`. Prosedur lengkap yang diikuti agent ada di `skills/preset-suara/README.md`.
+
+Aturan untuk agent: tidak ada penanda tanpa kalimat asli dari korpus dan jumlah dokumen. Kalau agent mengarang penanda, tolak.
+
+### Langkah 6. Tinjau per penanda
+
+Baca draf. Untuk tiap penanda: "ya, saya memang begitu" atau "nggak, saya tidak pernah begitu". Yang ditolak dihapus, bukan dilunakkan. Ini soal kebenaran, bukan selera.
+
+## Tinjau dan uji (UJI)
+
+Preset belum terbukti sebelum dipakai menulis.
+
+1. **Brief.** Satu topik yang lo memang mau tulis, dengan audiens dan fakta yang boleh dipakai. Kunci faktanya supaya dua draf sebanding.
+2. **Dua atau tiga draf dari brief yang sama.** Draf A tanpa preset. Draf B dengan preset, semua penanda yang cocok. Draf C (opsional) dengan preset tanpa penanda [era] dan [X], untuk tulisan era sekarang.
+3. **Peta penanda.** Agent menandai penanda mana yang melahirkan tiap kalimat di B dan C.
+4. **Lo menandai per kalimat**, tanpa melihat peta dulu: ✓ kayak saya, ✗ bukan saya, ? boleh.
+5. **Baca hasil.** Kalimat ✗ ditelusuri ke penandanya; penanda yang melahirkan ✗ dua kali diturunkan ([K] menjadi [T]) atau dihapus. Kalimat ✓ tanpa penanda yang jelas dicari contohnya di korpus; tidak ketemu berarti bukan penanda. Draf C lebih banyak ✓ daripada B berarti penanda era memang bukan target.
+6. **Ulangi** dengan brief kedua bila perlu. Berhenti saat ✓ dominan dan tidak ada ✗ dari penanda yang sama dua kali.
+7. **Simpan.** Draf yang lo setujui, setelah suntingan lo, disimpan ke korpus baru (`corpus/era-<tahun>/`). Itu korpus preset era berikutnya. Ubah `status` di frontmatter menjadi `aktif`.
+
+Perintah ke agent: `/skill:preset-suara uji suara-lo-era-2014-2022 dengan brief: <topik, audiens, fakta>`.
+
+## Pakai
+
+Skill ini tidak memanggil dirinya sendiri (`disable-model-invocation: true`). Lo memanggilnya kalau perlu.
+
+**Tulis dengan preset:**
+
+```text
+/skill:preset-suara pakai suara-lo-era-2014-2022 — LinkedIn post soal kenapa engineer perlu belajar bahasa bisnis. Fakta: ...
+```
+
+**Saat memakai skill menulis lain** (misalnya `linkedin-writing`), sebut preset di permintaan yang sama:
+
+```text
+/skill:linkedin-writing pakai preset suara-lo-era-2014-2022, topik ...
+```
+
+Skill yang lo sebut terakhir dimuat bersama skill pertama dalam satu putaran. Kalau skill menulis lo tidak mengenal preset, tambahkan sendiri satu baris di skill itu: "sebelum menulis, panggil preset-suara PAKAI dengan preset yang disebut pengguna".
+
+**Tulis tanpa preset, aturan dasar saja:**
+
+```text
+/skill:tulis-inti tulis: artikel 600 kata tentang ...
+/skill:tulis-inti sunting: <teks>
+/skill:tulis-inti periksa: <teks>
+```
+
+**Memakai suara target** (suara orang lain): sebut namanya, misalnya `suara-okki-sutanto-era-2022-2023`. Skill tidak akan memilihnya sendiri. Hasilnya tulisan lo, bukan tulisan bernama pemilik suara.
+
+**Urutan yang disarankan** untuk tulisan penting: `tulis-inti` (aturan dasar) → `preset-suara` PAKAI (suara) → draf → `preset-suara` AUDIT (rentang) → `ai-slop-checker` (kepadatan pola) → sunting tangan.
+
+## Periksa draf (AUDIT)
+
+```text
+/skill:preset-suara audit ~/draf.md dengan suara-lo-era-2014-2022
+```
+
+Atau jalankan skripnya langsung:
+
+```bash
+python3 ~/.agents/skills/preset-suara/scripts/metrik.py draf.md --preset semiformal
+```
+
+Baca hasilnya begini:
+
+- Baris `LULUS` atau `PERIKSA` memakai **ambang bawaan** `metrik.py`, yaitu korpus penulis lain dengan register akademik. Anggap sebagai pembanding, bukan keputusan.
+- Yang menentukan adalah **rentang di preset**. Agent melaporkan baris di luar rentang sebagai temuan `VP`, misalnya `VP: simpangan baku 3,1; rentang 3,7 sampai 8,0`, dengan contoh kalimat dan penanda yang mungkin melahirkannya.
+- Agent juga melaporkan penanda preset yang muncul lebih sering daripada di korpus (misalnya tiga salam dalam satu teks).
+- Masuk rentang, berhenti. Sisanya penilaian lo.
+
+Register untuk `metrik.py`: `semiformal` (blog, opini, LinkedIn), `akademik` (paper, laporan), `ajar` (bahan ajar).
+
+## Gabung dengan skill lain
+
+- **Skill menulis yang sudah lo punya** tidak perlu diubah. Sebut `preset-suara` di permintaan, atau tambahkan satu baris pemanggil di skill itu.
+- **`ai-slop-checker`** tetap dipakai setelah AUDIT untuk kepadatan pola. Preset menangani rentang dan penanda; slop-checker menangani pola yang berulang.
+- **Skill "humanizer" lama** (misalnya `human-noise-injection`) sebaiknya diganti: tekniknya dipetakan ke preset atau ke aturan dasar. Contoh pemetaan ada di `skills/preset-suara/references/peta-human-noise-injection.md`.
+- **Skill lo sendiri mau dipanggil otomatis?** Hapus `disable-model-invocation: true` dari frontmatter `SKILL.md`. Konsekuensinya, skill masuk ke konteks setiap sesi.
+
+## Pertanyaan umum
+
+**Kenapa draf saya ditandai "terlalu rendah" oleh metrik bawaan, padahal itu memang gaya saya?**
+Ambang bawaan dikalibrasi dari korpus penulis lain. Rentang di preset lo yang menang. Itu sebabnya preset ada.
+
+**Boleh memakai tulisan yang saya tulis bersama AI?**
+Untuk preset genre (struktur medium), boleh. Untuk preset suara, tidak: yang terukur adalah ritme model, bukan ritme lo.
+
+**Berapa korpus minimal?**
+10 dokumen dan 10.000 kata untuk mulai. 15 sampai 30 dokumen untuk rentang yang stabil.
+
+**Bahasa lain bisa?**
+Cara kalibrasinya bisa. Aturan `tulis-inti` dan daftar "bukan suara ini" khusus bahasa Indonesia.
+
+**Kenapa tidak ada skor detektor AI?**
+Karena bukan tujuan. Mengejar skor membuat prosa lebih buruk (lihat `references/SUMBER.md`). Preset diukur dengan rentang dan ditilai lo.
+
+**Bagaimana membagikan repo tanpa membagikan preset?**
+Sudah begitu. `skills/preset-suara/presets/suara-*.md` ada di `.gitignore`. Yang ikut repo hanya mesinnya.
+
+**Preset lama masih perlu disimpan?**
+Ya, sebagai contoh era. Ubah `status` menjadi `usang`. Skill tidak memilihnya otomatis.
+
+**Agent tidak menemukan skillnya?**
+Cek tautan simbolis ada, restart sesi atau `/reload`, lalu panggil dengan `/skill:nama-skill`. Nama skill harus sama dengan nama folder.
+
+## Rujukan
+
+- Prosedur lengkap untuk agent: `skills/preset-suara/README.md`
+- Aturan dasar menulis: `skills/tulis-inti/SKILL.md` dan `references/` di dalamnya
+- Sumber riset dengan penanda mutu: `skills/*/references/SUMBER.md`
