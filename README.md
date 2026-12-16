@@ -1,12 +1,12 @@
 # menulis-skills
 
-> *README ini ditulis memakai salah satu preset di repo ini: suara target Agus Mulyadi, era 2018–2022. Anggap saja demo.*
+> *README ini ditulis memakai salah satu contoh implementasi: suara target Agus Mulyadi, era 2018–2022. Anggap saja demo.*
 
 Suatu sore saya minta tolong sebuah robot. "Tolong tulis dengan suara saya," kata saya. Robot itu mengangguk, kalau ia punya kepala, lalu dalam tiga detik mengeluarkan satu paragraf. "Di era digital yang serba cepat ini…" Asuuuuuu.
 
 Padahal saya yakin, seumur hidup saya belum pernah menulis kalimat "serba cepat". Sekali pun tidak. Maklum, saya orangnya santai.
 
-Repo ini berisi dua skill untuk agent (Claude Code, Codex, pi, Antigravity, OpenCode) yang menulis bahasa Indonesia. Satu bikin mesin berhenti menulis seperti siaran pers yang sekolah bisnis. Satu lagi bikin mesin menulis seperti orang tertentu. Orang tertentu itu bisa kamu.
+Repo ini berisi dua skill untuk agent (Claude Code, Codex, pi, Antigravity, OpenCode) yang menulis bahasa Indonesia. Satu tugasnya mengusir siaran pers yang sekolah bisnis dari keyboard kamu. Satu lagi bikin mesin menulis seperti orang tertentu. Orang tertentu itu bisa kamu.
 
 ## Dua skill
 
