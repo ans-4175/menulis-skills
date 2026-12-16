@@ -2,7 +2,7 @@
 
 Dokumen ini pendamping [README](../README.md). README menjelaskan kenapa; di sini caranya. Kalau agent lo yang baca, arahkan ke berkas ini dan ke `skills/preset-suara/README.md`.
 
-Daftar isi: [Yang dibutuhkan](#yang-dibutuhkan) · [Pasang](#pasang) · [Istilah](#istilah) · [Bikin preset](#bikin-preset-kalibrasi) · [Tinjau dan uji](#tinjau-dan-uji) · [Pakai](#pakai) · [Periksa draf](#periksa-draf-audit) · [Gabung dengan skill lain](#gabung-dengan-skill-lain) · [Pertanyaan umum](#pertanyaan-umum)
+Daftar isi: [Yang dibutuhkan](#yang-dibutuhkan) · [Pasang](#pasang) · [Istilah](#istilah) · [Bikin preset](#bikin-preset-kalibrasi) · [Tinjau dan uji](#tinjau-dan-uji-uji) · [Pakai](#pakai) · [Periksa draf](#periksa-draf-audit) · [Gabung dengan skill lain](#gabung-dengan-skill-lain) · [Pertanyaan umum](#pertanyaan-umum)
 
 ## Yang dibutuhkan
 

@@ -73,7 +73,7 @@ Agent membaca korpus, menandai penanda dengan kalimat asli dan jumlah dokumen, l
 | Pasang, lalu coba lima menit | [Panduan: Pasang](docs/PANDUAN.md#pasang) |
 | Menulis dengan preset, atau memeriksa draf | [Panduan: Pakai](docs/PANDUAN.md#pakai), [Periksa draf](docs/PANDUAN.md#periksa-draf-audit) |
 | Bikin preset dari tulisan lama | [Panduan: Bikin preset](docs/PANDUAN.md#bikin-preset-kalibrasi); prosedur untuk agent: `skills/preset-suara/README.md` |
-| Menguji preset dengan draf | [Panduan: Tinjau dan uji](docs/PANDUAN.md#tinjau-dan-uji) |
+| Menguji preset dengan draf | [Panduan: Tinjau dan uji](docs/PANDUAN.md#tinjau-dan-uji-uji) |
 | Tahu apa yang diukur, teorinya, dan batasnya | [TEORI-UKUR.md](docs/TEORI-UKUR.md) |
 | Sumber riset dan penanda mutunya | `skills/*/references/SUMBER.md` |
 
