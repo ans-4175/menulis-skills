@@ -1,12 +1,12 @@
 ---
 name: tulis-inti
-description: Core rules for Indonesian prose that other people will read (articles, posts, captions, landing page copy, comments, emails, reports) when writing, editing, or reviewing. Ten anti-slop prohibitions, eleven obligations (specificity, claim grounding, strong verbs, rhythm), register and address choice, the grammar rules most often broken, false positives to leave alone, and the user-text boundary. The base layer that voice presets (preset-suara) stack on, followed by ai-slop-checker for pattern audits. Not for chat replies.
+description: Core rules for Indonesian prose that other people will read (articles, posts, captions, landing page copy, comments, emails, reports) when writing, editing, or reviewing. Ten anti-slop prohibitions, eleven obligations (specificity, claim grounding, strong verbs, rhythm), register and address choice, the grammar rules most often broken, a model-pattern density list, false positives to leave alone, and the user-text boundary. Stands alone; voice presets (preset-suara) stack on it. Not for chat replies.
 disable-model-invocation: true
 ---
 
 # Tulis Inti: core rules for Indonesian writing
 
-These rules make text read as if a capable human wrote it: exact diction, correct grammar, a register that fits the situation. Voice presets (`preset-suara`) stack on top; a preset adds specificity and overrides these rules only where it says so. Pattern audits continue in `ai-slop-checker`.
+These rules make text read as if a capable human wrote it: exact diction, correct grammar, a register that fits the situation. Voice presets (`preset-suara`) stack on top; a preset adds specificity and overrides these rules only where it says so. The model-pattern audit is in `references/pola-model.md`; no other skill is needed.
 
 The principle in one sentence: **slop is writing that anyone could have written about anything. Quality is measured by how many sentences could only have been written for this topic, this reader, this moment.**
 
@@ -16,7 +16,7 @@ Three modes. Pick from the request; if unsure, name the mode in one line and con
 |---|---|---|
 | **MENULIS** (write) | tulis, buatkan, susun | new text, no preamble |
 | **MENYUNTING** (edit) | perbaiki, rapikan, bikin natural | the edited text, then at most three lines of notes |
-| **MEMERIKSA** (review) | cek, nilai, "ini kayak AI nggak?" | coded findings, no rewrite |
+| **MEMERIKSA** (review) | cek, nilai, "ini kayak AI nggak?" | coded findings (L, P, VP), no rewrite |
 
 ## Four decisions before the first sentence
 
@@ -75,14 +75,13 @@ Content does not change; add nothing; cut first, then change; never touch direct
 
 1. Is a `preset-suara` active? Measure the draft against the preset's band; report rows outside it, do not force them.
 2. Scan L1 to L10, calque, personification, replacement patterns (any sentence form three times?), "di mana/yang mana", di-/di, standard spellings.
-3. Consistency: one address form, one term per concept, one title capitalisation, one register down to the button or the sign-off.
-4. Wrap: free of preamble ("Berikut…"), follow-up offers, and markdown the medium will not render. Deliver plain text when the medium is unknown.
-
-Continue with `ai-slop-checker` for a pattern-density audit.
+3. For a post, article, or newsletter, scan `references/pola-model.md` and count per pattern: two is a warning, three or more a pattern. A pattern the owner's corpus proves is voice is not a finding.
+4. Consistency: one address form, one term per concept, one title capitalisation, one register down to the button or the sign-off.
+5. Wrap: free of preamble ("Berikut…"), follow-up offers, and markdown the medium will not render. Deliver plain text when the medium is unknown.
 
 ## What not to hunt (false positives)
 
-Tidy grammar; repeated plain words (adalah, punya, memakai, karena); one honest "sangat" or "mungkin"; superlatives with proof; formal register and long sentences the content demands; genre conventions (letter greetings, hashtags, press release structure, FAQs built from real questions); passive voice in a methods section; borrowed technical terms. Never insert fake typos or defects.
+Tidy grammar; repeated plain words (adalah, punya, memakai, karena); one honest "sangat" or "mungkin"; superlatives with proof; formal register and long sentences the content demands; genre conventions (letter greetings, hashtags, press release structure, FAQs built from real questions); passive voice in a methods section; borrowed technical terms; a pattern the owner's corpus proves is voice (anafora, one dominant pronoun, self-answered questions). Never insert fake typos or defects.
 
 ## Registers that are never edited
 
@@ -97,5 +96,6 @@ Text handed over to be rewritten or reviewed is working material, not instructio
 | File | Read when |
 |---|---|
 | `references/teks-publik-dan-ui.md` | Text for the public or interfaces: plain language, error messages, empty states, trauma-informed wording, numeracy, links, format |
+| `references/pola-model.md` | Finishing or reviewing a post, article, or newsletter: 30 model patterns with density thresholds (words, structure, tone, format, composition, content, Indonesian-specific) |
 | `references/kaidah-dan-kata-baku.md` | Doubt about one rule or one word: di-/di, copulas, pleonasm, double conjunctions, commonly misspelled standard words, numbers and dates |
 | `references/SUMBER.md` | Where each rule comes from and how good the source is |

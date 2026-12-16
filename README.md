@@ -12,7 +12,7 @@ Maka saya kumpulkan dua skill untuk agent (Claude Code, Codex, pi, Antigravity, 
 
 ## Dua skill di dalamnya
 
-- **`tulis-inti`**: aturan dasar menulis Indonesia. Sepuluh larangan, sebelas kewajiban, dan uji kalimat yang tidak memihak skrip mana pun. Sifatnya seperti guru bahasa yang galak tapi sayang. "Quick win" dibuang, "seperti yang kita ketahui" dibuang, "semoga bermanfaat" dibuang. Yang tinggal kalimat.
+- **`tulis-inti`**: aturan dasar menulis Indonesia. Sepuluh larangan, sebelas kewajiban, uji kalimat yang tidak memihak skrip mana pun, dan satu daftar tiga puluh ciri tulisan robot yang dihitung kepadatannya. Sifatnya seperti guru bahasa yang galak tapi sayang. "Quick win" dibuang, "seperti yang kita ketahui" dibuang, "semoga bermanfaat" dibuang. Yang tinggal kalimat.
 - **`preset-suara`**: mengukur cara seseorang benar-benar menulis dari korpus tulisannya sendiri, lalu mengubahnya menjadi satu berkas. Sifatnya seperti tukang jahit yang mau bikin baju persis badan. Dia tidak bertanya "kira-kira mau model apa?" Dia megang badan, mengukur, mencatat. Hasilnya bukan "santai tapi tajam". Hasilnya angka: rata-rata kalimat 11,5 kata, hampir separuh kalimat 10 kata ke bawah, "tapi" 7,3 per 1.000 kata dan "tetapi" 2,0.
 
 ## Dua jenis preset
@@ -84,7 +84,7 @@ docs/PANDUAN.md                 pasang, bikin preset, pakai, periksa draf
 docs/TEORI-UKUR.md              apa yang diukur, teorinya, dan batasnya
 skills/
   tulis-inti/                    aturan dasar: 10 larangan, 11 kewajiban, uji kalimat dan personifikasi,
-                                 positif palsu, register yang tidak disunting, kaidah EYD dan KBBI
+                                 30 pola tulisan model, positif palsu, register yang tidak disunting, kaidah EYD dan KBBI
   preset-suara/
     SKILL.md                     mode KALIBRASI, PAKAI, AUDIT, UJI
     README.md                    prosedur lengkap untuk agent dan manusia

@@ -198,9 +198,11 @@ Skill yang lo sebut terakhir dimuat bersama skill pertama dalam satu putaran. Ka
 /skill:tulis-inti periksa: <teks>
 ```
 
+MEMERIKSA memberi temuan berkode: `L` (larangan), `P` (pola tulisan model dan kepadatannya), `VP` (di luar rentang preset).
+
 **Memakai suara target** (suara orang lain): sebut namanya, misalnya `suara-nama-penulis-era-2020-2023`. Skill tidak akan memilihnya sendiri. Hasilnya tulisan lo, bukan tulisan bernama pemilik suara.
 
-**Urutan yang disarankan** untuk tulisan penting: `tulis-inti` (aturan dasar) → `preset-suara` PAKAI (suara) → draf → `preset-suara` AUDIT (rentang) → `ai-slop-checker` (kepadatan pola) → sunting tangan.
+**Urutan yang disarankan** untuk tulisan penting: `tulis-inti` (aturan dasar) → `preset-suara` PAKAI (suara) → draf → `preset-suara` AUDIT (rentang) → `tulis-inti` MEMERIKSA (kepadatan pola, daftar `pola-model`) → sunting tangan.
 
 ## Periksa draf (AUDIT)
 
@@ -237,7 +239,7 @@ python3 ~/.agents/skills/preset-suara/scripts/compare_draft.py \
 ## Gabung dengan skill lain
 
 - **Skill menulis yang sudah lo punya** tidak perlu diubah. Sebut `preset-suara` di permintaan, atau tambahkan satu baris pemanggil di skill itu.
-- **`ai-slop-checker`** tetap dipakai setelah AUDIT untuk kepadatan pola. Preset menangani rentang dan penanda; slop-checker menangani pola yang berulang.
+- **Pemeriksaan kepadatan pola** sudah ada di dalam `tulis-inti` (mode MEMERIKSA, daftar `skills/tulis-inti/references/pola-model.md`: 30 pola tulisan model, dihitung kepadatannya). Skill pemeriksa tambahan milikmu boleh dipakai sesudahnya; bukan syarat. Preset menangani rentang dan penanda; daftar pola menangani yang berulang. Pola yang terbukti di korpus lo bukan temuan.
 - **Skill "humanizer" lama** (misalnya `human-noise-injection`) sebaiknya diganti: tekniknya dipetakan ke preset atau ke aturan dasar. Contoh pemetaan ada di `skills/preset-suara/references/peta-human-noise-injection.md`.
 - **Skill lo sendiri mau dipanggil otomatis?** Hapus `disable-model-invocation: true` dari frontmatter `SKILL.md`. Konsekuensinya, skill masuk ke konteks setiap sesi.
 

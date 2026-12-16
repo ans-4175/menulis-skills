@@ -4,6 +4,7 @@ Penanda mutu: **[P]** primer atau praktisi; **[S]** sekunder; **[A]** akademik.
 
 - bahasa-skills v1.4.0, alvinindra (MIT) **[P]**. https://github.com/alvinindra/bahasa-skills. Sepuluh Larangan Keras L1 sampai L10, sebelas kewajiban, aturan menyunting, "jangan menukar slop dengan slop", "yang bukan slop", batas teks pengguna, daftar kata baku, kaidah EYD. Diadaptasi dengan izin lisensi.
 - humanizer-indonesia v1.7.2, adhiprib **[P]**. https://github.com/adhiprib/humanizer-indonesia. Uji kalke (langkah 5b), personifikasi benda mati (5c), "jangan memampatkan lebih ketat daripada penulisnya", positif palsu (bagian F), register yang dikecualikan (bagian G), kaidah yang sering terlewat.
+- Daftar pola `pola-model.md`: disarikan dari katalog ai-slop-checker (skill pribadi Ans, 2026), yang mengambil dari [Wikipedia: Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing) **[S]** (halaman editorial WikiProject AI Cleanup, CC BY-SA) dan [tropes.fyi](https://tropes.fyi) karya ossama.is **[S]** (32 tropes). Ambang kepadatan mengikuti asal; penyesuaian sendiri: aturan "preset menang" dan tanda "bisa jadi suara" pada pola yang bertentangan dengan korpus pemilik.
 - Gist bahasa-indonesia-plain, orepras **[P]**. https://gist.github.com/orepras/3e1ca8974fc51d11825f142fa6a66635. Plain language, trauma-informed, literasi angka, inklusif, format, UI copy.
 - Ivan Lanin, "Bahasa Indonesia yang baik dan benar" (2010) **[P]**: benar vs baik, lima ragam, "baku tak mesti kaku".
 - EYD V (2022), KBBI VI Daring, PASTI **[P]**.

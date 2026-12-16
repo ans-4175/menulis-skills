@@ -28,7 +28,7 @@ Sesudah:
 
 ```
 BRIEF (fakta dikunci) → DRAFT dengan aturan inti + preset, tanpa kuota penanda
-→ AUDIT (rentang preset + ai-slop-checker) → UJI atau tinjauan pemilik → deliver
+→ AUDIT (rentang preset + pola kepadatan di tulis-inti) → UJI atau tinjauan pemilik → deliver
 ```
 
 Dua perubahan yang penting:
