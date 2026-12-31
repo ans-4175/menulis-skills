@@ -1,6 +1,6 @@
 ---
 name: preset-suara
-description: Build and apply a writing voice preset calibrated from a person's own corpus. A preset is one file with a measured band of style metrics, voice markers each backed by a real sentence, and a negative list, stacked on top of the core writing rules (tulis-inti). Use to KALIBRASI (calibrate) a preset from a folder of someone's writing, PAKAI (apply) one while writing or editing, AUDIT a draft against its band, or UJI (test) a preset by comparing drafts with and without it. Presets are per person and per era (suara-<name>-era-<range>.md). Built for Indonesian prose: the word lists, examples and docs are Indonesian.
+description: Build and apply a writing voice preset calibrated from a person's own corpus. A preset is one file with a measured band of style metrics, voice markers each backed by a real sentence, and a negative list, stacked on top of the core writing rules (tulis-inti). Use to KALIBRASI (calibrate) a preset from a folder of someone's writing, PAKAI (apply) one while writing or editing, AUDIT a draft against its band, or UJI (test) a preset by comparing drafts with and without it. Presets are per person and per era (suara-<name>-era-<range>.md). Built for Indonesian prose; the word lists, examples and docs are Indonesian.
 disable-model-invocation: true
 ---
 
