@@ -32,7 +32,7 @@ Korpus: [FOLDER]. Era: [RENTANG]. Pemilik: [NAMA].
 Ikuti README.md langkah 1 sampai 8.
 Jangan mengarang penanda: setiap penanda harus punya kalimat asli dari korpus dan jumlah dokumen yang memuatnya.
 Keluarkan dari rentang berkas yang kutipan orang lain, puisi, rekaman, atau ditulis AI; sebutkan alasannya.
-Kirim hasilnya sebagai DRAFT dengan template/suara-template.md. Saya yang menyetujui tiap penanda.
+Kirim hasilnya sebagai DRAFT dengan template/template-preset-suara.md. Saya yang menyetujui tiap penanda.
 ```
 
 Uji preset:
@@ -160,7 +160,7 @@ Sebutkan larangan inti yang ditimpa preset, dan untuk jenis tulisan apa.
 
 ### Langkah 7. Tulis preset
 
-Salin `template/suara-template.md` menjadi `presets/suara-<siapa>-era-<rentang>.md`. Isi bagian 0 sampai 6. Isi `berlaku_untuk`, `tidak_berlaku_untuk`, dan `kedaluwarsa`. Status `DRAFT`.
+Salin `template/template-preset-suara.md` menjadi `presets/suara-<siapa>-era-<rentang>.md`. Isi bagian 0 sampai 6. Isi `berlaku_untuk`, `tidak_berlaku_untuk`, dan `kedaluwarsa`. Status `DRAFT`.
 
 ### Langkah 8. Tinjauan per penanda
 

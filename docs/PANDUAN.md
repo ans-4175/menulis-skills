@@ -1,6 +1,6 @@
 # Panduan: pasang, bikin preset, pakai
 
-Dokumen ini pendamping [README](../README.md). README menjelaskan kenapa; di sini caranya. Kalau agent lo yang baca, arahkan ke berkas ini dan ke `skills/preset-suara/README.md`.
+Dokumen ini pendamping [README](../README.md). README menjelaskan kenapa; di sini caranya. Kedua skill dibuat untuk tulisan berbahasa Indonesia. Kalau agent lo yang baca, arahkan ke berkas ini dan ke `skills/preset-suara/README.md`.
 
 Daftar isi: [Yang dibutuhkan](#yang-dibutuhkan) · [Pasang](#pasang) · [Istilah](#istilah) · [Bikin preset](#bikin-preset-kalibrasi) · [Tinjau dan uji](#tinjau-dan-uji-uji) · [Pakai](#pakai) · [Periksa draf](#periksa-draf-audit) · [Gabung dengan skill lain](#gabung-dengan-skill-lain) · [Pertanyaan umum](#pertanyaan-umum)
 
@@ -117,6 +117,9 @@ Syarat korpus untuk preset **suara**:
 - Tulisan tanpa AI, atau yang lo nyatakan ditulis tanpa AI. Tanggal wajib.
 - Bukan kutipan, terjemahan, rekaman, atau rekapan orang lain. Bukan puisi, kalau lo akan menulis prosa.
 - Minimal 10 dokumen, idealnya 15 sampai 30, total 10.000 kata ke atas.
+- Tahun menulis, bukan tahun tayang. Arsip di web sering memuat ulang tulisan lama dengan tanggal baru. Cari tahun aslinya di catatan akhir atau isi tulisan. Tidak ketemu? Tulis "tidak diketahui" dan keluarkan dari rentang era, jangan ditebak.
+- Penulis tunggal. Periksa tiap tulisan: satu situs bisa memuat penulis lain, dan satu buku bisa memuat bab yang ditulis berdua.
+- Kalau mengambil dari situs orang lain, baca `robots.txt` sampai habis, termasuk bagian khusus bot AI, dan hormati hak cipta. Teksnya simpan di mesin lo, jangan ikut repo.
 - Tulisan yang ditulis bersama AI lalu lo sunting boleh dipakai untuk preset **genre**, tidak untuk preset suara.
 
 ### Langkah 2. Pisahkan pengecualian
@@ -150,6 +153,8 @@ Tambah `--profile-out profil.json` untuk menghitung profil diksi, kata tugas, ko
 
 Agent membaca korpus, menghitung penanda kandidat (berapa dokumen memuatnya, frekuensi per 1.000 kata), menandai keyakinannya, dan menulis draf preset dari `skills/preset-suara/template/template-preset-suara.md` ke `skills/preset-suara/presets/suara-lo-era-2014-2022.md` dengan status `DRAFT`. Prosedur lengkap yang diikuti agent ada di `skills/preset-suara/README.md`.
 
+Klaim soal urutan, misalnya "kalimat panjang selalu disusul kalimat pendek", harus dibandingkan dengan urutan acak: kocok urutan kalimatnya, hitung lagi. Kalau hasilnya sama saja, itu bukan ciri khas.
+
 Aturan untuk agent: tidak ada penanda tanpa kalimat asli dari korpus dan jumlah dokumen. Kalau agent mengarang penanda, tolak.
 
 ### Langkah 6. Tinjau per penanda
@@ -174,7 +179,7 @@ Sesudah menandai, ukur tiap draf terhadap korpus suaranya (perintahnya di bagian
 
 ## Pakai
 
-Skill ini tidak memanggil dirinya sendiri (`disable-model-invocation: true`). Lo memanggilnya kalau perlu.
+Skill ini tidak memanggil dirinya sendiri (`disable-model-invocation: true`). Lo memanggilnya kalau perlu. Contoh di dokumen ini memakai bentuk `/skill:nama` (pi). Di Claude Code tulis `/nama`, misalnya `/preset-suara pakai …`. Di agent lain, sebut nama skillnya di permintaan.
 
 **Tulis dengan preset:**
 
@@ -255,7 +260,7 @@ Untuk preset genre (struktur medium), boleh. Untuk preset suara, tidak: yang ter
 10 dokumen dan 10.000 kata untuk mulai. 15 sampai 30 dokumen untuk rentang yang stabil.
 
 **Bahasa lain bisa?**
-Cara kalibrasinya bisa. Aturan `tulis-inti` dan daftar "bukan suara ini" khusus bahasa Indonesia.
+Kedua skill ini dibuat untuk bahasa Indonesia. Daftar kata di alat ukurnya (konjungsi, kata tugas, partikel) dan semua aturan `tulis-inti` berbahasa Indonesia. Untuk bahasa lain, hasil ukurnya tidak bisa dipegang.
 
 **Kenapa tidak ada skor detektor AI?**
 Karena bukan tujuan. Mengejar skor membuat prosa lebih buruk (lihat `references/SUMBER.md`). Preset diukur dengan rentang dan dinilai lo.

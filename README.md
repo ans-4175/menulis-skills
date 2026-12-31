@@ -2,6 +2,28 @@
 
 > *README ini ditulis dengan salah satu preset contoh: suara target Agus Mulyadi, era 2018–2022. Anggap saja demo. Kalimatnya milik repo ini, bukan milik beliau.*
 
+## Singkatnya
+
+Dua skill untuk agent yang menulis **bahasa Indonesia**. `tulis-inti` membuang gaya robot. `preset-suara` membuat agent menulis dengan suara seseorang, diukur dari tulisan aslinya.
+
+![Alur preset-suara: pasang, bikin preset dari tulisan sendiri, nilai drafnya, lalu pakai untuk menulis](docs/alur.svg)
+
+| Langkah | Yang kamu lakukan | Yang kamu ketik |
+|---|---|---|
+| **1. Pasang** | jalankan di terminal, lalu restart sesi agent | `npx skills add -g ans-4175/menulis-skills` |
+| **2. Bikin** | kumpulkan minimal 10 tulisanmu yang tanpa AI, total 10.000 kata, dalam satu folder | `/skill:preset-suara kalibrasi korpus di ~/tulisan-saya, era 2018-2024, pemilik "Nama kamu"` |
+| **3. Nilai** | baca draf ujinya, tandai tiap kalimat: ✓ kayak saya, ✗ bukan, ? boleh | `/skill:preset-suara uji suara-kamu-era-2018-2024 dengan brief: <topik, pembaca, fakta>` |
+| **4. Pakai** | kasih topik dan faktanya | `/skill:preset-suara pakai suara-kamu-era-2018-2024: <topik, pembaca, fakta>` |
+| **5. Periksa** | ukur draf terhadap presetnya | `/skill:preset-suara audit draf.md dengan suara-kamu-era-2018-2024` |
+
+Belum punya preset? `tulis-inti` langsung bisa dipakai: `/skill:tulis-inti sunting: <teks>`.
+
+Di Claude Code, `/skill:preset-suara` ditulis `/preset-suara`. Langkah lengkapnya ada di [Panduan](docs/PANDUAN.md).
+
+**Buat agent:** baca `skills/preset-suara/SKILL.md` untuk memilih mode, lalu `skills/preset-suara/README.md` untuk langkah KALIBRASI dan UJI. Jangan mengarang penanda, jangan mengubah fakta, dan jangan menebak preset. Preset baru berstatus `DRAFT` sampai pemiliknya menilai.
+
+## Ceritanya
+
 Sore itu saya minta tolong sebuah robot. Saya kasih satu topik, robot itu menjawab dalam tiga detik, dan kalimat pertamanya: "Di era digital yang serba cepat ini, penting bagi kita untuk memahami…". Saya baca dua kali, pelan-pelan, dan saya tidak menemukan satu kata pun yang hanya bisa ditulis tentang topik itu. Maklum, mungkin paragraf itu sudah jadi sebelum saya selesai mengetik.
 
 "Dih, kok kayak siaran pers, Mas," kata istri saya dari dapur. Dia memang kebetulan lewat, tapi katanya benar.
@@ -80,6 +102,7 @@ Agent membaca korpus, menandai penanda dengan kalimat asli dan jumlah dokumen, l
 ## Isi repo
 
 ```
+docs/alur.svg                   gambar alur di README
 docs/PANDUAN.md                 pasang, bikin preset, pakai, periksa draf
 docs/TEORI-UKUR.md              apa yang diukur, teorinya, dan batasnya
 skills/

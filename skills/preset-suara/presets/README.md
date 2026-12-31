@@ -1,6 +1,6 @@
 # Preset
 
-Satu berkas per orang per era: `suara-<siapa>-era-<rentang>.md`. Isinya mengikuti `../template/suara-template.md`. Prosedur membuatnya di `../README.md` (mode KALIBRASI), prosedur menilainya di mode UJI.
+Satu berkas per orang per era: `suara-<siapa>-era-<rentang>.md`. Isinya mengikuti `../template/template-preset-suara.md`. Prosedur membuatnya di `../README.md` (mode KALIBRASI), prosedur menilainya di mode UJI.
 
 ## Menambah preset
 
@@ -22,7 +22,7 @@ Preset `suara target` untuk latihan dan tulisan milik pemakai. Bukan untuk mener
 
 | Status | Arti |
 |---|---|
-| `DRAFT` | belum ditinjauan pemilik; boleh dipakai untuk UJI, tidak untuk tulisan final |
+| `DRAFT` | belum ditinjau pemilik; boleh dipakai untuk UJI, tidak untuk tulisan final |
 | `aktif` | lolos tinjauan dan UJI; dipakai untuk tulisan final |
 | `usang` | era berlalu; disimpan sebagai contoh, tidak dipilih otomatis |
 
@@ -32,4 +32,4 @@ Style berubah. Jangan memperbarui preset lama dengan tulisan baru; buat preset e
 
 ## Privasi
 
-Preset memuat kalimat asli dari tulisan pemiliknya. `.gitignore` repo ini mengabaikan `presets/suara-*.md`: mesin (prosedur, template, skrip) publik, preset tinggal di mesin masing-masing. `suara-ans-era-pra-2025.md` adalah milik Ans, `suara sendiri`, berstatus aktif (UJI 01 selesai 15 Des 2026).
+Preset memuat kalimat asli dari tulisan pemiliknya. `.gitignore` repo ini mengabaikan `presets/suara-*.md`: mesin (prosedur, template, skrip) publik, preset tinggal di mesin masing-masing.

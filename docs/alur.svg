@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 400" role="img" aria-labelledby="t d" font-family="-apple-system,'Segoe UI',Helvetica,Arial,sans-serif">
+<title id="t">Alur preset-suara</title>
+<desc id="d">Pasang, bikin preset dari minimal 10 tulisan tanpa AI, nilai draf uji per kalimat, lalu pakai untuk menulis. Kalimat yang ditandai bukan memperbaiki preset sebelum diuji lagi.</desc>
+<rect width="1080" height="400" rx="14" fill="#ffffff"/>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker></defs>
+<text x="40" y="46" font-size="24" font-weight="700" fill="#111827">Dari tulisan kamu, jadi suara agent kamu</text>
+<rect x="40" y="76" width="220" height="220" rx="12" fill="#f9fafb" stroke="#1f2937" stroke-width="2"/>
+<circle cx="70" cy="110" r="16" fill="#1f2937"/><text x="70" y="116" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">1</text>
+<text x="96" y="118" font-size="23" font-weight="700" fill="#111827">Pasang</text>
+<text x="60" y="156" font-size="18" fill="#374151">Satu perintah,</text>
+<text x="60" y="181" font-size="18" fill="#374151">lalu restart</text>
+<text x="60" y="206" font-size="18" fill="#374151">sesi agent.</text>
+<path d="M264 186.0H296" stroke="#6b7280" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="300" y="76" width="220" height="220" rx="12" fill="#f9fafb" stroke="#1d4ed8" stroke-width="2"/>
+<circle cx="330" cy="110" r="16" fill="#1d4ed8"/><text x="330" y="116" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">2</text>
+<text x="356" y="118" font-size="23" font-weight="700" fill="#111827">Bikin</text>
+<text x="320" y="156" font-size="18" fill="#374151">Kasih minimal 10</text>
+<text x="320" y="181" font-size="18" fill="#374151">tulisan tanpa AI.</text>
+<text x="320" y="206" font-size="18" fill="#374151">Agent mengukur,</text>
+<text x="320" y="231" font-size="18" fill="#374151">lalu menulis draf</text>
+<text x="320" y="256" font-size="18" fill="#374151">presetnya.</text>
+<path d="M524 186.0H556" stroke="#6b7280" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="560" y="76" width="220" height="220" rx="12" fill="#f9fafb" stroke="#b45309" stroke-width="2"/>
+<circle cx="590" cy="110" r="16" fill="#b45309"/><text x="590" y="116" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">3</text>
+<text x="616" y="118" font-size="23" font-weight="700" fill="#111827">Nilai</text>
+<text x="580" y="156" font-size="18" fill="#374151">Agent menulis draf</text>
+<text x="580" y="181" font-size="18" fill="#374151">uji. Kamu tandai</text>
+<text x="580" y="206" font-size="18" fill="#374151">tiap kalimat:</text>
+<text x="580" y="231" font-size="18" fill="#374151">✓ kayak saya</text>
+<text x="580" y="256" font-size="18" fill="#374151">✗ bukan · ? boleh</text>
+<path d="M784 186.0H816" stroke="#6b7280" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="820" y="76" width="220" height="220" rx="12" fill="#f9fafb" stroke="#047857" stroke-width="2"/>
+<circle cx="850" cy="110" r="16" fill="#047857"/><text x="850" y="116" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">4</text>
+<text x="876" y="118" font-size="23" font-weight="700" fill="#111827">Pakai</text>
+<text x="840" y="156" font-size="18" fill="#374151">Sebut presetnya,</text>
+<text x="840" y="181" font-size="18" fill="#374151">kasih topik dan</text>
+<text x="840" y="206" font-size="18" fill="#374151">fakta. Agent</text>
+<text x="840" y="231" font-size="18" fill="#374151">menulis dengan</text>
+<text x="840" y="256" font-size="18" fill="#374151">suaramu.</text>
+<path d="M670.0 300V334H410.0V302" fill="none" stroke="#b45309" stroke-width="2.5" stroke-dasharray="6 5" marker-end="url(#a)"/>
+<text x="540.0" y="360" font-size="17" fill="#92400e" text-anchor="middle">masih ada ✗? perbaiki, uji lagi</text>
+<text x="930.0" y="360" font-size="17" fill="#374151" text-anchor="middle">lalu audit drafnya</text>
+</svg>
