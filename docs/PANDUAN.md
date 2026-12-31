@@ -1,6 +1,6 @@
 # Panduan: pasang, bikin preset, pakai
 
-Dokumen ini pendamping [README](../README.md). README menjelaskan kenapa; di sini caranya. Kedua skill dibuat untuk tulisan berbahasa Indonesia. Kalau agent lo yang baca, arahkan ke berkas ini dan ke `skills/preset-suara/README.md`.
+Dokumen ini pendamping [README](../README.md). README menjelaskan kenapa; di sini caranya. Isi preset dan cara agent memakainya: [ISI-PRESET](ISI-PRESET.md). Kedua skill dibuat untuk tulisan berbahasa Indonesia. Kalau agent lo yang baca, arahkan ke berkas ini dan ke `skills/preset-suara/README.md`.
 
 Daftar isi: [Yang dibutuhkan](#yang-dibutuhkan) · [Pasang](#pasang) · [Istilah](#istilah) · [Bikin preset](#bikin-preset-kalibrasi) · [Tinjau dan uji](#tinjau-dan-uji-uji) · [Pakai](#pakai) · [Periksa draf](#periksa-draf-audit) · [Gabung dengan skill lain](#gabung-dengan-skill-lain) · [Pertanyaan umum](#pertanyaan-umum)
 

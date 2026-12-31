@@ -16,6 +16,8 @@ Dua skill untuk agent yang menulis **bahasa Indonesia**. `tulis-inti` membuang g
 | **4. Pakai** | kasih topik dan faktanya | `/skill:preset-suara pakai suara-kamu-era-2018-2024: <topik, pembaca, fakta>` |
 | **5. Periksa** | ukur draf terhadap presetnya | `/skill:preset-suara audit draf.md dengan suara-kamu-era-2018-2024` |
 
+**Kenapa perlu preset?** Tanpa petunjuk, agent menulis dengan gaya rata-rata yang bisa ditulis siapa saja. Bilang "santai tapi tajam" tidak menolong, karena tidak ada yang bisa diperiksa. Preset adalah satu berkas berisi rentang angka, kebiasaan yang dibuktikan kalimat asli, dan daftar yang tidak pernah kamu tulis. Agent membacanya sebelum menulis, lalu mengukur drafnya. Contoh dan cara kerjanya: [Isi preset](docs/ISI-PRESET.md).
+
 Belum punya preset? `tulis-inti` langsung bisa dipakai: `/skill:tulis-inti sunting: <teks>`.
 
 Di Claude Code, `/skill:preset-suara` ditulis `/preset-suara`. Langkah lengkapnya ada di [Panduan](docs/PANDUAN.md).
@@ -92,6 +94,7 @@ Agent membaca korpus, menandai penanda dengan kalimat asli dan jumlah dokumen, l
 
 | Mau | Buka |
 |---|---|
+| Tahu isi preset dan cara agent memakainya | [Isi preset](docs/ISI-PRESET.md) |
 | Pasang, lalu coba lima menit | [Panduan: Pasang](docs/PANDUAN.md#pasang) |
 | Menulis dengan preset, atau memeriksa draf | [Panduan: Pakai](docs/PANDUAN.md#pakai), [Periksa draf](docs/PANDUAN.md#periksa-draf-audit) |
 | Bikin preset dari tulisan lama | [Panduan: Bikin preset](docs/PANDUAN.md#bikin-preset-kalibrasi); prosedur untuk agent: `skills/preset-suara/README.md` |
@@ -103,6 +106,7 @@ Agent membaca korpus, menandai penanda dengan kalimat asli dan jumlah dokumen, l
 
 ```
 docs/alur.svg                   gambar alur di README
+docs/ISI-PRESET.md              kenapa perlu preset, apa isinya, dan cara agent memakainya
 docs/PANDUAN.md                 pasang, bikin preset, pakai, periksa draf
 docs/TEORI-UKUR.md              apa yang diukur, teorinya, dan batasnya
 skills/
@@ -138,6 +142,7 @@ Preset tidak ikut repo. `presets/suara-*.md` ada di `.gitignore`. Mesinnya publi
 - **Teori pengukuran**: Halliday dan Hasan 1976 (kohesi), Mosteller dan Wallace 1964 serta Burrows 2002 (kata tugas sebagai sidik jari), Dunning 1993 (kata khas), Hyland 2005 dan Biber 2006 (sikap), Prince 1981 dan Hoey 2005 (struktur informasi). Penjelasannya di [TEORI-UKUR.md](docs/TEORI-UKUR.md).
 - **Riset tentang teks model**: Kobak dkk. 2025 (Science Advances), Paech dkk. 2025 (Antislop), Reinhart dkk. 2025, Clark dkk. 2026, Graphite "AI Tells" 2026. Rujukan kaidah: ISO 24495-1:2023, Ivan Lanin, EYD V, KBBI. Daftar lengkap dengan penanda mutu: `skills/*/references/SUMBER.md`.
 - **Contoh suara di README ini**: preset suara target Agus Mulyadi, era 2018–2022, dibuat dari korpus tulisan beliau yang tidak ikut repo. Tidak ada satu kalimat pun di sini yang diambil dari tulisan beliau, dan repo ini tidak berafiliasi dengannya.
+- **Contoh di [Isi preset](docs/ISI-PRESET.md)**: preset suara target Pidi Baiq, era 2013, dari tulisan di blog beliau yang tidak ikut repo. Satu kutipan pendek dicantumkan dengan judul tulisannya. Draf contohnya ditulis agent, dan repo ini tidak berafiliasi dengan beliau.
 
 ## Lisensi
 
