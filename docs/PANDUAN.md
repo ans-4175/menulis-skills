@@ -1,8 +1,8 @@
 # Panduan: pasang, bikin preset, pakai
 
-Dokumen ini pendamping [README](../README.md). README menjelaskan kenapa; di sini caranya. Isi preset dan cara agent memakainya: [ISI-PRESET](ISI-PRESET.md). Kedua skill dibuat untuk tulisan berbahasa Indonesia. Kalau agent lo yang baca, arahkan ke berkas ini dan ke `skills/preset-suara/README.md`.
+Dokumen ini pendamping [README](../README.md). README menjelaskan kenapa; di sini caranya. Isi preset dan cara agent memakainya: [ISI-PRESET](ISI-PRESET.md). Semua skill dibuat untuk tulisan berbahasa Indonesia. Kalau agent lo yang baca, arahkan ke berkas ini dan ke `skills/preset-suara/README.md`.
 
-Daftar isi: [Yang dibutuhkan](#yang-dibutuhkan) · [Pasang](#pasang) · [Istilah](#istilah) · [Bikin preset](#bikin-preset-kalibrasi) · [Tinjau dan uji](#tinjau-dan-uji-uji) · [Pakai](#pakai) · [Periksa draf](#periksa-draf-audit) · [Gabung dengan skill lain](#gabung-dengan-skill-lain) · [Pertanyaan umum](#pertanyaan-umum)
+Daftar isi: [Yang dibutuhkan](#yang-dibutuhkan) · [Pasang](#pasang) · [Istilah](#istilah) · [Bikin preset](#bikin-preset-kalibrasi) · [Tinjau dan uji](#tinjau-dan-uji-uji) · [Pakai](#pakai) · [Periksa draf](#periksa-draf-audit) · [Potret dan kritik](#potret-dan-kritik-baca-kritis) · [Gabung dengan skill lain](#gabung-dengan-skill-lain) · [Pertanyaan umum](#pertanyaan-umum)
 
 ## Yang dibutuhkan
 
@@ -18,7 +18,7 @@ Daftar isi: [Yang dibutuhkan](#yang-dibutuhkan) · [Pasang](#pasang) · [Istilah
 npx skills add ans-4175/menulis-skills
 ```
 
-Dijalankan di folder proyek, kedua skill tersalin ke `./.agents/skills/preset-suara` dan `./.agents/skills/tulis-inti`. Untuk semua proyek sekaligus: `npx skills add -g ans-4175/menulis-skills` (tersalin ke `~/.agents/skills/`). Tambah `--copy` bila secara bawaan dibuat tautan dan kamu ingin salinan. Perintah `npx skills list` menampilkan yang terpasang.
+Dijalankan di folder proyek, ketiga skill tersalin ke `./.agents/skills/` (`preset-suara`, `tulis-inti`, `baca-kritis`). Untuk semua proyek sekaligus: `npx skills add -g ans-4175/menulis-skills` (tersalin ke `~/.agents/skills/`). Tambah `--copy` bila secara bawaan dibuat tautan dan kamu ingin salinan. Perintah `npx skills list` menampilkan yang terpasang.
 
 **Dengan git (tautan simbolis; cocok kalau mau menyunting repo atau menyimpan preset di dalamnya):**
 
@@ -28,7 +28,7 @@ cd ~/workspaces/menulis
 ./install.sh
 ```
 
-`install.sh` membuat tautan simbolis `~/.agents/skills/preset-suara` dan `~/.agents/skills/tulis-inti` ke folder di repo, juga `~/.claude/skills` untuk Claude Code. Perubahan di repo langsung terlihat agent. Opsi: `./install.sh --copy` menyalin, `./install.sh --uninstall` menghapus yang dibuat skrip ini. Skrip tidak pernah menimpa folder yang tidak dibuatnya, karena folder itu bisa berisi preset lo sendiri.
+`install.sh` membuat tautan simbolis `~/.agents/skills/preset-suara`, `tulis-inti`, dan `baca-kritis` ke folder di repo, juga `~/.claude/skills` untuk Claude Code. Perubahan di repo langsung terlihat agent. Opsi: `./install.sh --copy` menyalin, `./install.sh --uninstall` menghapus yang dibuat skrip ini. Skrip tidak pernah menimpa folder yang tidak dibuatnya, karena folder itu bisa berisi preset lo sendiri.
 
 **Tanpa git dan tanpa Node:**
 
@@ -43,8 +43,8 @@ Ini mengunduh salinan, bukan tautan.
 **Setelah pasang:** restart sesi agent, atau jalankan `/reload`. Cek:
 
 ```bash
-ls -la ~/.agents/skills | grep -E "preset-suara|tulis-inti"     # pasang global
-ls -la .agents/skills  | grep -E "preset-suara|tulis-inti"     # pasang per proyek
+ls -la ~/.agents/skills | grep -E "preset-suara|tulis-inti|baca-kritis"     # pasang global
+ls -la .agents/skills  | grep -E "preset-suara|tulis-inti|baca-kritis"     # pasang per proyek
 ```
 
 Lalu coba di agent: `/skill:tulis-inti periksa: "Di era digital yang serba cepat ini, penting untuk diketahui bahwa..."`. Kalau skill merespons, pemasangan selesai.
@@ -246,6 +246,48 @@ python3 ~/.agents/skills/preset-suara/scripts/metrik.py draf.md --preset semifor
 
 Baris `LULUS` atau `PERIKSA` di situ memakai ambang dari korpus penulis lain dengan register akademik. Yang menentukan tetap rentang di preset lo. Pilihan register: `semiformal` (blog, opini, LinkedIn), `akademik` (paper, laporan), `ajar` (bahan ajar).
 
+## Potret dan kritik (baca-kritis)
+
+Ini untuk orang yang menulis sendiri dan butuh pembaca, bukan penulis pengganti. Skill ini tidak pernah menulis larik, judul, atau penutup, walaupun diminta. Statusnya draf dan baru untuk **puisi**.
+
+**1. Siapkan kumpulannya.** Satu berkas dengan `# Judul` di awal tiap puisi, atau satu puisi per berkas `.md`/`.txt`. Simpan di luar repo publik. Kalau asalnya PDF, periksa lagi potongan larik dan jarak baitnya. Di bawah sepuluh puisi, potretnya baru dugaan awal.
+
+**2. Minta potret.**
+
+```text
+/skill:baca-kritis potret ~/puisi-saya/kumpulan.md
+```
+
+Lo dapat lima bagian: satu kalimat pengenal, ciri kuat yang layak dijaga, yang sudah penuh, yang masih kosong, dan tiga set pemantik. Agent menyimpan dua berkas di folder yang sama: `potret.md` dan `peta.csv`. Peta berisi hasil pembacaan per puisi, misalnya siapa yang bicara, di mana, dan bagaimana ditutup. Kalau ada yang salah baca, betulkan petanya. Koreksi lo yang menang.
+
+**3. Minta pemantik lagi kalau perlu.**
+
+```text
+/skill:baca-kritis kasih pemantik, jangan soal tempat
+```
+
+Tiap set berisi tiga kata dan satu situasi, mengisi satu bagian yang kosong, dan katanya dicek supaya belum pernah lo pakai. "Kosong" bukan berarti kurang. Kalau satu arah memang sengaja lo hindari, bilang saja.
+
+**4. Tulis, lalu minta dibaca.**
+
+```text
+/skill:baca-kritis baca puisi ini: <teks>
+/skill:baca-kritis ini revisinya: <teks lama dan baru>
+```
+
+Jawabannya: yang bekerja, paling banyak tiga kelemahan, pertanyaan, lalu apa yang puisi ini tambahkan atau ulangi dibanding potret lo.
+
+**Menghitung sendiri, tanpa agent:**
+
+```bash
+C=~/.agents/skills/baca-kritis/scripts/cek_kumpulan.py
+python3 $C ~/puisi-saya/kumpulan.md                         # kata, frasa, pembuka, penutup yang berulang
+python3 $C ~/puisi-saya/kumpulan.md --kata obeng,balsam     # sudah pernah dipakai?
+python3 $C ~/puisi-saya/kumpulan.md --puisi "judul"         # satu puisi terhadap sisanya
+```
+
+**Batasnya.** Tidak ada skor, karena bukti tentang AI sebagai juri karya kreatif masih bertentangan. Anggap hasilnya sebagai satu pembaca. Dasar dan batasnya ada di `skills/baca-kritis/references/SUMBER.md`.
+
 ## Gabung dengan skill lain
 
 - **Skill menulis yang sudah lo punya** tidak perlu diubah. Sebut `preset-suara` di permintaan, atau tambahkan satu baris pemanggil di skill itu.
@@ -265,7 +307,7 @@ Untuk preset genre (struktur medium), boleh. Untuk preset suara, tidak: yang ter
 10 dokumen dan 10.000 kata untuk mulai. 15 sampai 30 dokumen untuk rentang yang stabil.
 
 **Bahasa lain bisa?**
-Kedua skill ini dibuat untuk bahasa Indonesia. Daftar kata di alat ukurnya (konjungsi, kata tugas, partikel) dan semua aturan `tulis-inti` berbahasa Indonesia. Untuk bahasa lain, hasil ukurnya tidak bisa dipegang.
+Ketiga skill ini dibuat untuk bahasa Indonesia. Daftar kata di alat ukurnya (konjungsi, kata tugas, partikel) dan semua aturan `tulis-inti` berbahasa Indonesia. Untuk bahasa lain, hasil ukurnya tidak bisa dipegang.
 
 **Kenapa tidak ada skor detektor AI?**
 Karena bukan tujuan. Mengejar skor membuat prosa lebih buruk (lihat `references/SUMBER.md`). Preset diukur dengan rentang dan dinilai lo.

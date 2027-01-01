@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Install the preset-suara skill for Claude Code and other agents that read ~/.agents/skills.
+# Install the menulis skills for Claude Code and other agents that read ~/.agents/skills.
 #   ./install.sh            symlink (edits in this repo apply immediately)
 #   ./install.sh --copy     copy instead (for machines where the repo won't stay)
 #   ./install.sh --uninstall
 #   curl -fsSL https://raw.githubusercontent.com/ans-4175/menulis-skills/main/install.sh | bash
 set -euo pipefail
-NAMES=(preset-suara tulis-inti)
+NAMES=(preset-suara tulis-inti baca-kritis)
 REPO=ans-4175/menulis-skills
 MODE="${1:-link}"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" 2>/dev/null && pwd || true)"
@@ -47,4 +47,4 @@ for NAME in "${NAMES[@]}"; do
     fi
   done
 done
-echo "done. Restart your agent session, then run /skill:preset-suara or /skill:tulis-inti."
+echo "done. Restart your agent session, then run /skill:preset-suara, /skill:tulis-inti, or /skill:baca-kritis."
