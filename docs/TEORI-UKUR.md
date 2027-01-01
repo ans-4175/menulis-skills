@@ -100,6 +100,16 @@ Band menjawab "seberapa panjang dan seberapa bervariasi kalimatnya". Profil menj
 
 **Jarak.** Vektor 28 fitur profil (kata tugas, konjungsi per kategori, sikap, paragraf, ritme) diubah menjadi selisih logaritmik per fitur, dihaluskan dengan setengah rata-rata korpus, lalu dirata-ratakan. Hasilnya satu angka per pasangan: draf ke tiap korpus, dan korpus ke korpus sebagai pembanding. Draf yang ditulis dengan preset suara B seharusnya paling dekat ke korpus B.
 
+**Mana yang benar-benar membedakan suara.** Kami menguji ketiganya dengan 92 potongan tulisan asli, masing-masing sekitar 500 kata, dari lima kelompok (empat penulis; satu penulis punya dua era). Tulisan yang diuji dikeluarkan dulu dari korpus pembandingnya. Pertanyaannya: dari lima kelompok, apakah alatnya menunjuk kelompok yang benar? Menebak acak benar sekitar 20 persen.
+
+| Ukuran | Menunjuk kelompok yang benar | Seri dengan kelompok lain |
+|---|---|---|
+| Jarak | 73 dari 92 (79 persen) | 0 |
+| Profil (jumlah baris "sesuai") | 67 dari 92 (73 persen) | 8 |
+| Band (jumlah baris di dalam rentang) | 30 dari 92 (33 persen) | 30 |
+
+Karena itu AUDIT dibaca dari jarak, lalu profil, lalu band. Band tetap berguna sebagai pagar ritme, tetapi bukan bukti bahwa suaranya cocok. Uji yang sama memberi ukuran wajar untuk profil: tulisan asli cocok dengan korpus penulisnya sendiri pada 85 persen baris (median), dan delapan dari sepuluh jatuh antara 74 dan 96 persen. Jadi skor penuh bukan sasaran. Uji ini memakai satu set penulis saja, dan akurasinya turun pada kelompok dengan sedikit tulisan.
+
 **Batas.** Satu draf pendek punya rentang yang lebar; angkanya indikatif, bukan uji signifikansi. Genre draf (misalnya unggahan media sosial) berbeda dari genre korpus (esai, nawala), jadi sebagian yang keluar dari rentang adalah efek genre, bukan suara. Jarak merata-ratakan banyak fitur, jadi satu fitur yang jauh berbeda tidak mendominasi; ia juga tidak menunjukkan fitur mana yang menyimpang. Itu tugas tabel band dan profil.
 
 Angka di sini tidak memutuskan. Ia menunjukkan penanda mana yang dipakai terlalu sering dan mana yang belum muncul. Pemilik suara membaca kalimatnya.

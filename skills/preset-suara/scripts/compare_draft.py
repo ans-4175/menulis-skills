@@ -17,6 +17,7 @@ import argparse
 import csv
 import json
 import math
+import os
 import statistics
 import sys
 
@@ -256,6 +257,9 @@ def main():
     ap.add_argument("--subtitle", default="")
     ap.add_argument("--texts", action="store_true", help="append the draft texts to the PDF")
     a = ap.parse_args()
+    for name in ("corpus_csv", "corpus_profile", "out", "pdf"):
+        if getattr(a, name):
+            setattr(a, name, os.path.expanduser(getattr(a, name)))
 
     with open(a.corpus_csv, encoding="utf-8") as fh:
         rows = list(csv.DictReader(fh))
@@ -280,9 +284,11 @@ def main():
         group, path = rest.rsplit(":", 1)
         if group not in cprof:
             sys.exit(f"{group!r} is not a group in the profile JSON")
-        row, text = mc.measure_file(path, label)
+        row, text = mc.measure_file(os.path.expanduser(path), label)
         if row is None:
             sys.exit(f"{path}: nothing to measure")
+        if row["note"]:
+            sys.exit(f"{path}: {row['kalimat']} kalimat, terlalu pendek untuk diukur (minimal 8; puisi juga tidak bisa)")
         dprof = mc.profile_texts([text])
         results.append({"label": label, "corpus": group, "row": row, "text": text,
                         "dprofile": dprof, "cprofile": cprof, "n_docs": n_docs[group],
@@ -294,7 +300,7 @@ def main():
     D = distances(allp, corpus_order + ["__" + r["label"] for r in results])
     for r in results:
         r["distance"] = {g: round(D[("__" + r["label"], g)], 4) for g in corpus_order}
-        r["nearest"] = min(r["distance"], key=r["distance"].get)
+        r["nearest"] = min(r["distance"], key=r["distance"].get) if len(corpus_order) > 1 else None
 
     if a.out:
         with open(a.out, "w", encoding="utf-8") as fh:
@@ -302,13 +308,18 @@ def main():
     for r in results:
         b_in = sum(1 for x in r["band"] if x["status"] == "di dalam")
         p_ok = sum(1 for x in r["profile"] if x["status"] == "sesuai")
-        print(f"{r['label']:14s} {r['row']['kata']:4d} kata  band {b_in}/{len(r['band'])} di dalam  profil {p_ok}/{len(r['profile'])} sesuai  terdekat: {r['nearest']}")
-        for x in r["band"]:
-            if x["status"] != "di dalam":
-                print(f"   band   {x['metric']:40s} korpus {x['corpus']:>18s}  draf {x['draft']:>6s}  {x['status']}")
+        near = r["nearest"] or "tidak bisa dinilai, hanya ada satu korpus"
+        print(f"{r['label']:14s} {r['row']['kata']:4d} kata  terdekat: {near}  profil {p_ok}/{len(r['profile'])} sesuai  band {b_in}/{len(r['band'])} di dalam")
+        if r["nearest"]:
+            print("   jarak  " + "  ".join(f"{g} {d:.2f}" for g, d in sorted(r["distance"].items(), key=lambda kv: kv[1])))
+            if r["nearest"] != r["corpus"]:
+                print(f"   jarak  PERIKSA: tujuan {r['corpus']}, terdekat {r['nearest']}")
         for x in r["profile"]:
             if x["status"] != "sesuai":
                 print(f"   profil {x['metric']:40s} korpus {x['corpus']:>18s}  draf {x['draft']:>28s}  {x['status']}")
+        for x in r["band"]:
+            if x["status"] != "di dalam":
+                print(f"   band   {x['metric']:40s} korpus {x['corpus']:>18s}  draf {x['draft']:>6s}  {x['status']}")
     if a.pdf:
         build_pdf(a, results, corpus_order, D, a.texts)
         print("PDF:", a.pdf)

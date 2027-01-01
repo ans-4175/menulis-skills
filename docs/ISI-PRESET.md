@@ -102,7 +102,7 @@ Misalnya kamu mengetik `/skill:preset-suara pakai suara-kamu-era-2018-2024: <top
 3. **Membaca preset.** Kalau keduanya bertentangan, preset menang, tetapi hanya untuk hal yang disebut di preset itu.
 4. **Mengunci fakta.** Angka, nama, dan kutipan tidak boleh berubah demi suara.
 5. **Menulis.** Agent memilih penanda yang diminta oleh isinya. Tidak ada kuota, karena menjejalkan semua penanda membuat karikatur.
-6. **Mengukur.** Lewat mode AUDIT, skrip membandingkan draf dengan tulisan asli dan menunjukkan yang kurang atau berlebihan.
+6. **Mengukur.** Lewat mode AUDIT, skrip membandingkan draf dengan tulisan asli: paling dekat ke suara siapa, kebiasaan apa yang kurang atau berlebihan, dan apakah ritmenya masuk rentang.
 7. **Menyerahkan ke kamu.** Masuk rentang, berhenti. Yang memutuskan "ini kayak saya" tetap kamu.
 
 ## Kenapa angka saja tidak cukup

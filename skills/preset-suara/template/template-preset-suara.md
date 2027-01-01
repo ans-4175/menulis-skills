@@ -9,6 +9,10 @@ tidak_berlaku_untuk: "[jenis tulisan yang butuh preset lain]"
 dibuat: YYYY-MM-DD
 kedaluwarsa: "buat preset baru begitu ada minimal 3 tulisan era berikutnya yang dinyatakan tanpa AI"
 korpus: "corpus/[folder]"
+ukur:
+  csv: "[path lengkap]/calibrasi/hasil-metrik.csv"
+  profil: "[path lengkap]/calibrasi/profil.json"
+  kelompok: "[LABEL yang dipakai di measure_corpus.py]"
 ---
 
 # Preset Suara: [NAMA], era [rentang]
@@ -95,5 +99,5 @@ Tulis satu baris: penanda mana yang dipakai, dan mana yang sengaja tidak dipakai
 
 1. Sebut nama preset. Tanpa nama, jangan menebak.
 2. Muat aturan inti lebih dulu, lalu preset ini.
-3. Tulis. Ukur draf dengan `scripts/metrik.py --preset semiformal`, bandingkan dengan rentang di bagian 1.
-4. Masuk rentang, berhenti. Sisanya penilaian manusia.
+3. Tulis. Ukur draf dengan `scripts/compare_draft.py` memakai `ukur` di frontmatter. Baca suara terdekat, lalu kebiasaan kata, lalu ritme (bagian 1).
+4. Kebiasaan yang berlebihan dikurangi, yang hilang ditambah bila isinya memang menuntut. Lalu berhenti. Sisanya penilaian manusia.

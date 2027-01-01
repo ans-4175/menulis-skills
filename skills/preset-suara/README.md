@@ -88,10 +88,11 @@ Pindahkan berkas yang tidak memenuhi syarat ke `corpus/<nama>/_excluded/` dan tu
 ```bash
 python3 scripts/measure_corpus.py \
   --group "A-pra-AI=~/workspaces/preset-suara-corpus-<nama>/corpus/<nama>" \
-  --out ~/workspaces/preset-suara-corpus-<nama>/calibrasi/hasil-metrik.csv
+  --out ~/workspaces/preset-suara-corpus-<nama>/calibrasi/hasil-metrik.csv \
+  --profile-out ~/workspaces/preset-suara-corpus-<nama>/calibrasi/profil.json
 ```
 
-Keluaran: CSV per berkas dan ringkasan min/median/maks per kelompok. Berkas di bawah 8 kalimat ditandai "terlalu pendek untuk diukur" dan tidak ikut ringkasan.
+Simpan CSV dan profilnya: AUDIT membutuhkan dua-duanya. Keluaran: CSV per berkas dan ringkasan min/median/maks per kelompok. Berkas di bawah 8 kalimat ditandai "terlalu pendek untuk diukur" dan tidak ikut ringkasan.
 
 Preset `metrik.py` saat menulis: `semiformal` untuk blog, opini, LinkedIn; `akademik` untuk paper dan laporan; `ajar` untuk bahan ajar.
 
@@ -105,7 +106,7 @@ python3 scripts/measure_corpus.py \
   --profile-out ~/preset-suara-corpus-<nama>/calibrasi/profil.json
 ```
 
-`LABEL=FOLDER:DARI:SAMPAI` membatasi tanggal dari nama berkas. Dengan dua kelompok atau lebih, tiap kelompok dibanding gabungan kelompok lain untuk mencari kata khas dan kata yang dihindari. Dengan satu kelompok, kata khas tidak dihitung.
+`LABEL=FOLDER:DARI:SAMPAI` membatasi tanggal dari nama berkas. Dengan dua kelompok atau lebih, tiap kelompok dibanding gabungan kelompok lain untuk mencari kata khas dan kata yang dihindari. Dengan satu kelompok, kata khas tidak dihitung, dan AUDIT tidak bisa bilang draf paling dekat ke suara siapa. Sediakan minimal satu korpus pembanding: penulis lain, jenis tulisan serupa.
 
 Profil memberi lima hal per kelompok:
 
@@ -160,7 +161,7 @@ Sebutkan larangan inti yang ditimpa preset, dan untuk jenis tulisan apa.
 
 ### Langkah 7. Tulis preset
 
-Salin `template/template-preset-suara.md` menjadi `presets/suara-<siapa>-era-<rentang>.md`. Isi bagian 0 sampai 6. Isi `berlaku_untuk`, `tidak_berlaku_untuk`, dan `kedaluwarsa`. Status `DRAFT`.
+Salin `template/template-preset-suara.md` menjadi `presets/suara-<siapa>-era-<rentang>.md`. Isi bagian 0 sampai 6. Isi `berlaku_untuk`, `tidak_berlaku_untuk`, dan `kedaluwarsa`. Isi `ukur` dengan path CSV, path profil, dan nama kelompoknya, supaya AUDIT bisa langsung jalan. Status `DRAFT`.
 
 ### Langkah 8. Tinjauan per penanda
 
@@ -203,19 +204,24 @@ Saat menulis:
 
 ## Mode AUDIT
 
-1. Jalankan `python3 scripts/metrik.py draf.md --preset semiformal` (atau register yang cocok).
-2. Bandingkan setiap baris dengan rentang preset, bukan dengan ambang bawaan `metrik.py`.
-3. Laporkan baris di luar rentang sebagai temuan `VP`, misalnya `VP: simpangan baku 3,1; rentang 3,7 sampai 8,0`. Sebutkan penanda yang mungkin melahirkan kalimat contoh.
-4. Laporkan juga penanda preset yang muncul melebihi frekuensi korpusnya (misalnya tiga salam dalam satu teks).
-5. Masuk rentang, berhenti. Sisanya penilaian manusia.
-6. Untuk membandingkan draf dengan korpus pemiliknya secara langsung:
+1. Ambil `csv`, `profil`, dan `kelompok` dari blok `ukur` di preset, lalu jalankan:
 
    ```bash
    python3 scripts/compare_draft.py --corpus-csv hasil-metrik.csv --corpus-profile profil.json \
      --draft "Draf B=LABEL:~/draf-b.md" --draft "Draf A=LABEL:~/draf-a.md" --out uji.json --pdf uji.pdf
    ```
 
-   `LABEL` adalah nama kelompok di CSV dan JSON. Tiga keluaran: **band** (draf di dalam rentang tulisan korpus atau tidak), **profil** (tingkat pemakaian draf dibanding korpus, dengan rentang Poisson untuk panjang draf), dan **jarak** (draf ke tiap korpus, dengan jarak antar-korpus sebagai pembanding). Penanda yang muncul jauh lebih sering daripada di korpus adalah temuan.
+   `LABEL` adalah nama kelompok di CSV dan JSON. Kalau `ukur` berisi `perintah`, jalankan perintah itu.
+2. Baca dan laporkan dengan urutan ini, sebagai temuan `VP`:
+   - **Jarak:** suara mana yang paling dekat. Kalau yang terdekat bukan suara preset, sebutkan lebih dulu.
+   - **Profil:** kebiasaan kata. "Lebih tinggi" berarti penanda dipakai berlebihan, "lebih rendah" berarti belum muncul. Sebutkan penanda dan kalimat contohnya.
+   - **Band:** ritme, misalnya `VP: simpangan baku 3,1; rentang 3,7 sampai 8,0`.
+3. Jangan menyimpulkan "suaranya cocok" dari band saja. Satu draf bisa masuk rentang ritme beberapa penulis sekaligus. Bukti dan batasnya ada di `docs/TEORI-UKUR.md` bagian 9.
+4. Jangan mengejar semua baris profil menjadi "sesuai". Tulisan asli pemiliknya sendiri juga tidak begitu.
+5. Draf yang terlalu pendek (di bawah 8 kalimat) dan puisi tidak bisa diukur alat ini. Katakan begitu, jangan laporkan angkanya.
+6. Betulkan yang mencolok, lalu berhenti. Sisanya penilaian manusia.
+
+**Kalau CSV atau profilnya tidak ada:** jalankan `python3 scripts/metrik.py draf.md --preset semiformal` (atau register yang cocok), bandingkan dengan rentang di preset, bukan dengan ambang bawaannya. Katakan bahwa yang diperiksa hanya ritme, belum suaranya, dan tawarkan mengukur korpusnya.
 
 ## Aturan yang tidak boleh dilanggar
 

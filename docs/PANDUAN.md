@@ -131,12 +131,13 @@ Baca daftar berkas. Pindahkan yang bukan tulisan lo (artikel orang yang disalin,
 ```bash
 python3 $S/measure_corpus.py \
   --group "A-pra-AI=~/preset-suara-corpus-lo/corpus/blogspot" \
-  --out ~/preset-suara-corpus-lo/calibrasi/hasil-metrik.csv
+  --out ~/preset-suara-corpus-lo/calibrasi/hasil-metrik.csv \
+  --profile-out ~/preset-suara-corpus-lo/calibrasi/profil.json
 ```
 
-Keluaran: CSV per berkas, lalu ringkasan min/median/maks per kelompok. Berkas di bawah 8 kalimat tidak ikut ringkasan. Bila korpus lo punya dua era, ukur sebagai dua kelompok (`LABEL=FOLDER:DARI:SAMPAI`) supaya pergeserannya kelihatan.
+Simpan dua berkas itu. Keduanya dipakai lagi waktu memeriksa draf. Keluaran: CSV per berkas, lalu ringkasan min/median/maks per kelompok. Berkas di bawah 8 kalimat tidak ikut ringkasan. Bila korpus lo punya dua era, ukur sebagai dua kelompok (`LABEL=FOLDER:DARI:SAMPAI`) supaya pergeserannya kelihatan.
 
-Tambah `--profile-out profil.json` untuk menghitung profil diksi, kata tugas, konjungsi per kategori, paragraf, sikap, dan ritme. Dengan dua kelompok atau lebih, tiap kelompok dibanding gabungan yang lain: lo dapat kata khas dan kata yang dihindari. Penjelasan tiap ukuran dan teorinya: [TEORI-UKUR.md](TEORI-UKUR.md). PDF pembanding: `python3 ~/.agents/skills/preset-suara/scripts/profile_pdf.py profil.json profil.pdf`.
+Profil berisi diksi, kata tugas, konjungsi per kategori, paragraf, sikap, dan ritme. Ukur juga minimal satu korpus pembanding (penulis lain, jenis tulisan serupa) dengan `--group` kedua: lo dapat kata khas dan kata yang dihindari, dan nanti bisa tahu draf lo paling dekat ke suara siapa. Penjelasan tiap ukuran dan teorinya: [TEORI-UKUR.md](TEORI-UKUR.md). PDF pembanding: `python3 ~/.agents/skills/preset-suara/scripts/profile_pdf.py profil.json profil.pdf`.
 
 ### Langkah 4. Tetapkan rentang
 
@@ -207,7 +208,7 @@ MEMERIKSA memberi temuan berkode: `L` (larangan), `P` (pola tulisan model dan ke
 
 **Memakai suara target** (suara orang lain): sebut namanya, misalnya `suara-nama-penulis-era-2020-2023`. Skill tidak akan memilihnya sendiri. Hasilnya tulisan lo, bukan tulisan bernama pemilik suara.
 
-**Urutan yang disarankan** untuk tulisan penting: `tulis-inti` (aturan dasar) → `preset-suara` PAKAI (suara) → draf → `preset-suara` AUDIT (rentang) → `tulis-inti` MEMERIKSA (kepadatan pola, daftar `pola-model`) → sunting tangan.
+**Urutan yang disarankan** untuk tulisan penting: `tulis-inti` (aturan dasar) → `preset-suara` PAKAI (suara) → draf → `preset-suara` AUDIT (suara terdekat, kebiasaan kata, ritme) → `tulis-inti` MEMERIKSA (kepadatan pola, daftar `pola-model`) → sunting tangan.
 
 ## Periksa draf (AUDIT)
 
@@ -215,22 +216,7 @@ MEMERIKSA memberi temuan berkode: `L` (larangan), `P` (pola tulisan model dan ke
 /skill:preset-suara audit ~/draf.md dengan suara-lo-era-2014-2022
 ```
 
-Atau jalankan skripnya langsung:
-
-```bash
-python3 ~/.agents/skills/preset-suara/scripts/metrik.py draf.md --preset semiformal
-```
-
-Baca hasilnya begini:
-
-- Baris `LULUS` atau `PERIKSA` memakai **ambang bawaan** `metrik.py`, yaitu korpus penulis lain dengan register akademik. Anggap sebagai pembanding, bukan keputusan.
-- Yang menentukan adalah **rentang di preset**. Agent melaporkan baris di luar rentang sebagai temuan `VP`, misalnya `VP: simpangan baku 3,1; rentang 3,7 sampai 8,0`, dengan contoh kalimat dan penanda yang mungkin melahirkannya.
-- Agent juga melaporkan penanda preset yang muncul lebih sering daripada di korpus (misalnya tiga salam dalam satu teks).
-- Masuk rentang, berhenti. Sisanya penilaian lo.
-
-Register untuk `metrik.py`: `semiformal` (blog, opini, LinkedIn), `akademik` (paper, laporan), `ajar` (bahan ajar).
-
-**Membandingkan draf dengan korpus secara langsung** (butuh CSV dan profil dari Langkah 3):
+Agent membaca blok `ukur` di preset, lalu membandingkan draf dengan tulisan aslinya. Lo juga bisa menjalankan skripnya sendiri (butuh CSV dan profil dari Langkah 3):
 
 ```bash
 python3 ~/.agents/skills/preset-suara/scripts/compare_draft.py \
@@ -239,7 +225,26 @@ python3 ~/.agents/skills/preset-suara/scripts/compare_draft.py \
   --draft "Draf B=A-pra-AI:~/draf-b.md" --out ~/uji.json --pdf ~/uji.pdf --texts
 ```
 
-`A-pra-AI` adalah nama kelompok yang lo pakai di Langkah 3. Tiga keluaran: baris **band** (draf di dalam atau di luar rentang tulisan korpus yang ≥400 kata), baris **profil** (tingkat pemakaian draf dibanding korpus: sesuai, lebih tinggi, lebih rendah, dengan rentang Poisson untuk panjang draf), dan **jarak** draf ke tiap korpus. Baca yang "lebih tinggi" sebagai penanda yang dipakai berlebihan, dan "lebih rendah" sebagai yang belum muncul. Cara hitungnya dan batasnya: [TEORI-UKUR.md](TEORI-UKUR.md), bagian 9.
+`A-pra-AI` adalah nama kelompok yang lo pakai di Langkah 3. Baca hasilnya dengan urutan ini:
+
+1. **Suara terdekat.** Dari semua korpus yang diukur, draf lo paling dekat ke siapa. Kalau bukan ke suara yang dituju, itu temuan pertama. Butuh minimal satu korpus pembanding.
+2. **Profil, yaitu kebiasaan kata.** "Lebih tinggi" berarti penanda itu dipakai berlebihan. "Lebih rendah" berarti belum muncul.
+3. **Band, yaitu ritme kalimat.** Draf di dalam atau di luar rentang tulisan korpus yang ≥400 kata.
+
+Dua hal yang gampang keliru:
+
+- **Lolos ritme belum berarti suaranya cocok.** Satu draf bisa masuk rentang ritme beberapa penulis sekaligus. Yang membedakan suara adalah jarak dan kebiasaan kata. Hasil ujinya ada di [TEORI-UKUR.md](TEORI-UKUR.md), bagian 9.
+- **Tidak perlu semua baris "sesuai".** Tulisan asli pemiliknya sendiri juga tidak begitu. Betulkan yang mencolok, lalu berhenti. Sisanya penilaian lo.
+
+Draf di bawah 8 kalimat dan puisi tidak bisa diukur dengan alat ini.
+
+**Belum punya CSV dan profil?** Ada pemeriksaan cadangan, tapi hanya untuk ritme:
+
+```bash
+python3 ~/.agents/skills/preset-suara/scripts/metrik.py draf.md --preset semiformal
+```
+
+Baris `LULUS` atau `PERIKSA` di situ memakai ambang dari korpus penulis lain dengan register akademik. Yang menentukan tetap rentang di preset lo. Pilihan register: `semiformal` (blog, opini, LinkedIn), `akademik` (paper, laporan), `ajar` (bahan ajar).
 
 ## Gabung dengan skill lain
 

@@ -16,7 +16,7 @@ Four modes. Mode names stay Indonesian because that is what users type. Pick the
 |---|---|---|
 | **KALIBRASI** (calibrate) | "bikin preset dari folder ini", "kalibrasi suara saya dari tulisan lama" | a DRAFT preset for the corpus owner to review, plus the measurement table |
 | **PAKAI** (apply) | "tulis pakai suara-ans-era-pra-2025", or called by another writing skill | text written with the core rules plus the named preset |
-| **AUDIT** | "cek draf ini terhadap presetnya", once a draft exists | the rows outside the band, each with the marker or rule behind it |
+| **AUDIT** | "cek draf ini terhadap presetnya", once a draft exists | which voice the draft sits nearest to, which habits are overused or missing, and the rhythm rows outside the band |
 | **UJI** (test) | "tinjau presetnya", "coba dulu presetnya" | two or three drafts from one brief, with and without the preset, for the owner to mark sentence by sentence |
 
 ## Choosing a preset (PAKAI)
@@ -46,8 +46,8 @@ Voice and genre are different presets. Voice is who writes; genre is which mediu
 | `scripts/collect_corpus.py` | Building the corpus: feed (Blogger JSON, RSS, Atom), sitemap, or a folder of txt/md/html into one file per piece with frontmatter |
 | `scripts/measure_corpus.py` | Measuring corpus folders: min/median/max per group (CSV) and, with `--profile-out`, a JSON profile: diction and keywords, function words, conjunction categories, paragraph shape, stance, rhythm |
 | `scripts/profile_pdf.py` | Profile JSON to a side-by-side comparison PDF (needs weasyprint) |
-| `scripts/compare_draft.py` | Drafts against their corpus: band rows (min/median/max of full pieces), profile rows (Poisson check for one short text), distance to every corpus; optional PDF |
-| `scripts/metrik.py` | Measuring one draft against a register (`semiformal`, `akademik`, `ajar`). MIT, from humanizer-indonesia |
+| `scripts/compare_draft.py` | The main AUDIT tool. Drafts against their corpus: distance to every corpus, profile rows (Poisson check for one short text), band rows (min/median/max of full pieces); optional PDF |
+| `scripts/metrik.py` | AUDIT fallback when the corpus CSV or profile is missing: rhythm only, against a register (`semiformal`, `akademik`, `ajar`). MIT, from humanizer-indonesia |
 | `references/peta-human-noise-injection.md` | Where each technique of a retired "humanizer" skill went: into the owner's preset, into the core rules, or dropped. Indonesian |
 | `references/SUMBER.md` | The research behind the bands, markers and rules. Indonesian |
 
@@ -64,10 +64,13 @@ After the draft:
 
 ```
 Invoke preset-suara AUDIT.
-Run scripts/metrik.py on the draft (--preset semiformal unless the register says otherwise),
-compare every row with the preset's band, report rows outside the band as VP findings.
-When the corpus CSV and profile exist, also run scripts/compare_draft.py; read "lebih tinggi" as a marker overused.
+Read the preset's `ukur` block (csv, profil, kelompok) and run scripts/compare_draft.py with it.
+Report in this order: nearest voice, profile rows ("lebih tinggi" = overused, "lebih rendah" = missing), band rows, as VP findings.
+If `ukur` holds a `perintah` instead (for example a preset in another language), run that command.
+No CSV or profile: run scripts/metrik.py, compare with the preset's band, and say that only rhythm was checked, not voice.
 ```
+
+Rhythm alone does not identify a voice: a draft can sit inside the band of several writers at once. Never report "matches the voice" from the band. The owner's own pieces do not match every profile row either, so do not chase a full score.
 
 ## Calibrating, the short version
 
