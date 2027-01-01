@@ -20,7 +20,7 @@ Tiga skill **bahasa Indonesia** untuk agent. `tulis-inti` membuang gaya robot. `
 
 Belum punya preset? `tulis-inti` langsung bisa dipakai: `/skill:tulis-inti sunting: <teks>`.
 
-Menulis puisi sendiri dan takut mengulang-ulang? `/skill:baca-kritis potret ~/puisi-saya`.
+Menulis puisi atau esai sendiri dan takut mengulang-ulang? `/skill:baca-kritis potret ~/tulisan-saya`.
 
 Di Claude Code, `/skill:preset-suara` ditulis `/preset-suara`. Langkah lengkapnya ada di [Panduan](docs/PANDUAN.md).
 
@@ -40,7 +40,7 @@ Maka saya kumpulkan tiga skill bahasa Indonesia untuk agent (Claude Code, Codex,
 
 - **`tulis-inti`**: aturan dasar menulis Indonesia. Sepuluh larangan, sebelas kewajiban, uji kalimat yang tidak memihak skrip mana pun, dan satu daftar tiga puluh ciri tulisan robot yang dihitung kepadatannya. Sifatnya seperti guru bahasa yang galak tapi sayang. "Quick win" dibuang, "seperti yang kita ketahui" dibuang, "semoga bermanfaat" dibuang. Yang tinggal kalimat.
 - **`preset-suara`**: mengukur cara seseorang benar-benar menulis dari korpus tulisannya sendiri, lalu mengubahnya menjadi satu berkas. Sifatnya seperti tukang jahit yang mau bikin baju persis badan. Dia tidak bertanya "kira-kira mau model apa?" Dia megang badan, mengukur, mencatat. Hasilnya bukan "santai tapi tajam". Hasilnya angka: rata-rata kalimat 11,5 kata, hampir separuh kalimat 10 kata ke bawah, "tapi" 7,3 per 1.000 kata dan "tetapi" 2,0.
-- **`baca-kritis`** (draf, baru untuk puisi): membaca tulisanmu tanpa pernah menuliskan satu larik pun. Sifatnya seperti teman yang jujur di warung kopi. Dia menunjuk baris mana yang bekerja, baris mana yang lemah, lalu bertanya. Pulpennya tetap di tangan kamu.
+- **`baca-kritis`** (draf, untuk puisi dan esai): membaca tulisanmu tanpa pernah menuliskan satu kalimat pun. Sifatnya seperti teman yang jujur di warung kopi. Dia menunjuk baris mana yang bekerja, baris mana yang lemah, lalu bertanya. Pulpennya tetap di tangan kamu.
 
 ## Potret karakter tulisanmu
 
@@ -52,15 +52,15 @@ Preset dan potret sama-sama lahir dari menghitung dan mengutip. Arahnya yang ber
 | Gunanya | menulis dengan gaya itu | sadar gaya sendiri, lalu memilih kapan keluar |
 | Kebiasaan yang sering muncul | diikuti | dipertanyakan |
 
-Urutannya: **potret** (ciri khasmu, dengan bukti) → **peta** (mana yang sudah penuh, mana yang masih kosong) → **pemantik** (tiga kata dan satu situasi untuk mengisi yang kosong) → kamu menulis → **kritik** (puisi baru ini menambah warna, atau mengulang yang lama). "Kosong" bukan berarti kurang. Itu arah, dan kamu yang memilih.
+Urutannya: **potret** (ciri khasmu, dengan bukti) → **peta** (mana yang sudah penuh, mana yang masih kosong) → **pemantik** (untuk puisi: tiga kata dan satu situasi; untuk esai: satu pertanyaan dan bahan yang harus kamu cari sendiri) → kamu menulis → **kritik** (tulisan baru ini menambah warna, atau mengulang yang lama). "Kosong" bukan berarti kurang. Itu arah, dan kamu yang memilih.
 
 ```text
 /skill:baca-kritis potret ~/puisi-saya
-/skill:baca-kritis kasih pemantik buat puisi berikutnya
-/skill:baca-kritis baca puisi ini: <teks>
+/skill:baca-kritis kasih pemantik buat tulisan berikutnya
+/skill:baca-kritis baca esai ini: <teks>
 ```
 
-Belum ada penyair yang menilai hasilnya secara lengkap, dan cerpen serta esai belum didukung. Caranya ada di [Panduan, bagian Potret dan kritik](docs/PANDUAN.md#potret-dan-kritik-baca-kritis).
+Baru satu penulis esai yang menilai potretnya, dan ia mengenali dirinya di situ. Penilaian per bagian belum ada, dan cerpen belum didukung. Caranya ada di [Panduan, bagian Potret dan kritik](docs/PANDUAN.md#potret-dan-kritik-baca-kritis).
 
 ## Dua jenis preset
 
@@ -121,7 +121,7 @@ Agent membaca korpus, menandai penanda dengan kalimat asli dan jumlah dokumen, l
 | Pasang, lalu coba lima menit | [Panduan: Pasang](docs/PANDUAN.md#pasang) |
 | Menulis dengan preset, atau memeriksa draf | [Panduan: Pakai](docs/PANDUAN.md#pakai), [Periksa draf](docs/PANDUAN.md#periksa-draf-audit) |
 | Bikin preset dari tulisan lama | [Panduan: Bikin preset](docs/PANDUAN.md#bikin-preset-kalibrasi); prosedur untuk agent: `skills/preset-suara/README.md` |
-| Mengenali karakter puisi sendiri, minta pemantik, atau minta kritik | [Panduan: Potret dan kritik](docs/PANDUAN.md#potret-dan-kritik-baca-kritis) |
+| Mengenali karakter puisi atau esai sendiri, minta pemantik, atau minta kritik | [Panduan: Potret dan kritik](docs/PANDUAN.md#potret-dan-kritik-baca-kritis) |
 | Menguji preset dengan draf | [Panduan: Tinjau dan uji](docs/PANDUAN.md#tinjau-dan-uji-uji) |
 | Tahu apa yang diukur, teorinya, dan batasnya | [TEORI-UKUR.md](docs/TEORI-UKUR.md) |
 | Sumber riset dan penanda mutunya | `skills/*/references/SUMBER.md` |
@@ -136,8 +136,9 @@ docs/TEORI-UKUR.md              apa yang diukur, teorinya, dan batasnya
 skills/
   tulis-inti/                    aturan dasar: 10 larangan, 11 kewajiban, uji kalimat dan personifikasi,
                                  30 pola tulisan model, positif palsu, register yang tidak disunting, kaidah EYD dan KBBI
-  baca-kritis/                   draf, untuk puisi: mode POTRET, PEMANTIK, BACA, BANDING; tidak pernah menulis larik
+  baca-kritis/                   draf, untuk puisi dan esai: mode POTRET, PEMANTIK, BACA, BANDING; tidak pernah menulis untukmu
     references/puisi.md          urutan membaca puisi, uji klise dan penutup, cara mengisi peta
+    references/esai.md           peristiwa dan perkara, uji argumen, sisi peta, pemantik untuk esai
     scripts/cek_kumpulan.py      mencacah yang berulang di satu kumpulan, mengecek kata, mencacah peta
   preset-suara/
     SKILL.md                     mode KALIBRASI, PAKAI, AUDIT, UJI
@@ -168,7 +169,7 @@ Preset tidak ikut repo. `presets/suara-*.md` ada di `.gitignore`. Mesinnya publi
 - **Aturan inti `tulis-inti`**: diadaptasi dari [bahasa-skills](https://github.com/alvinindra/bahasa-skills) karya Alvin Indra (alvinindra), MIT, dan dari gist [bahasa-indonesia-plain](https://gist.github.com/orepras/3e1ca8974fc51d11825f142fa6a66635) karya orepras. Teks lisensi upstream ada di `skills/tulis-inti/LICENSE-upstream.txt`.
 - **Teori pengukuran**: Halliday dan Hasan 1976 (kohesi), Mosteller dan Wallace 1964 serta Burrows 2002 (kata tugas sebagai sidik jari), Dunning 1993 (kata khas), Hyland 2005 dan Biber 2006 (sikap), Prince 1981 dan Hoey 2005 (struktur informasi). Penjelasannya di [TEORI-UKUR.md](docs/TEORI-UKUR.md).
 - **Riset tentang teks model**: Kobak dkk. 2025 (Science Advances), Paech dkk. 2025 (Antislop), Reinhart dkk. 2025, Clark dkk. 2026, Graphite "AI Tells" 2026. Rujukan kaidah: ISO 24495-1:2023, Ivan Lanin, EYD V, KBBI. Daftar lengkap dengan penanda mutu: `skills/*/references/SUMBER.md`.
-- **Cara membaca `baca-kritis`**: I.A. Richards 1929, Rachmat Djoko Pradopo, Michael Riffaterre 1978, Viktor Shklovsky 1917, dan Critical Response Process dari Liz Lerman. Mana yang dibaca langsung dan mana yang lewat ringkasan ditandai di `skills/baca-kritis/references/SUMBER.md`.
+- **Cara membaca `baca-kritis`**: I.A. Richards 1929, Rachmat Djoko Pradopo, Michael Riffaterre 1978, Viktor Shklovsky 1917, dan Critical Response Process dari Liz Lerman. Untuk esai: Vivian Gornick, Phillip Lopate, dan Stephen Toulmin. Mana yang dibaca langsung dan mana yang lewat ringkasan ditandai di `skills/baca-kritis/references/SUMBER.md`.
 - **Contoh suara di README ini**: preset suara target Agus Mulyadi, era 2018–2022, dibuat dari korpus tulisan beliau yang tidak ikut repo. Tidak ada satu kalimat pun di sini yang diambil dari tulisan beliau, dan repo ini tidak berafiliasi dengannya.
 - **Contoh di [Isi preset](docs/ISI-PRESET.md)**: preset suara target Pidi Baiq, era 2013, dari tulisan di blog beliau yang tidak ikut repo. Satu kutipan pendek dicantumkan dengan judul tulisannya. Draf contohnya ditulis agent, dan repo ini tidak berafiliasi dengan beliau.
 

@@ -248,9 +248,9 @@ Baris `LULUS` atau `PERIKSA` di situ memakai ambang dari korpus penulis lain den
 
 ## Potret dan kritik (baca-kritis)
 
-Ini untuk orang yang menulis sendiri dan butuh pembaca, bukan penulis pengganti. Skill ini tidak pernah menulis larik, judul, atau penutup, walaupun diminta. Statusnya draf dan baru untuk **puisi**.
+Ini untuk orang yang menulis sendiri dan butuh pembaca, bukan penulis pengganti. Skill ini tidak pernah menulis larik, kalimat, judul, kerangka, atau penutup, walaupun diminta. Statusnya draf, untuk **puisi** dan **esai** (esai personal, opini, kolom, tulisan blog). Cerpen belum didukung.
 
-**1. Siapkan kumpulannya.** Satu berkas dengan `# Judul` di awal tiap puisi, atau satu puisi per berkas `.md`/`.txt`. Simpan di luar repo publik. Kalau asalnya PDF, periksa lagi potongan larik dan jarak baitnya. Di bawah sepuluh puisi, potretnya baru dugaan awal.
+**1. Siapkan kumpulannya.** Satu berkas dengan `# Judul` di awal tiap tulisan, atau satu tulisan per berkas `.md`/`.txt`. Simpan di luar repo publik. Kalau asalnya PDF, periksa lagi potongan larik dan jarak baitnya. Di bawah sepuluh tulisan, potretnya baru dugaan awal. Korpus yang lo kumpulkan dengan `collect_corpus.py` bisa langsung dipakai.
 
 **2. Minta potret.**
 
@@ -258,7 +258,7 @@ Ini untuk orang yang menulis sendiri dan butuh pembaca, bukan penulis pengganti.
 /skill:baca-kritis potret ~/puisi-saya/kumpulan.md
 ```
 
-Lo dapat lima bagian: satu kalimat pengenal, ciri kuat yang layak dijaga, yang sudah penuh, yang masih kosong, dan tiga set pemantik. Agent menyimpan dua berkas di folder yang sama: `potret.md` dan `peta.csv`. Peta berisi hasil pembacaan per puisi, misalnya siapa yang bicara, di mana, dan bagaimana ditutup. Kalau ada yang salah baca, betulkan petanya. Koreksi lo yang menang.
+Lo dapat lima bagian: satu kalimat pengenal, ciri kuat yang layak dijaga, yang sudah penuh, yang masih kosong, dan tiga set pemantik. Agent menyimpan dua berkas di folder yang sama: `potret.md` dan `peta.csv`. Peta berisi hasil pembacaan per tulisan. Untuk puisi: siapa yang bicara, di mana, bagaimana ditutup. Untuk esai: apa pemicunya, apa buktinya, siapa lawannya, dan kesimpulan apa yang dicapai. Kalau ada yang salah baca, betulkan petanya. Koreksi lo yang menang.
 
 **3. Minta pemantik lagi kalau perlu.**
 
@@ -266,16 +266,17 @@ Lo dapat lima bagian: satu kalimat pengenal, ciri kuat yang layak dijaga, yang s
 /skill:baca-kritis kasih pemantik, jangan soal tempat
 ```
 
-Tiap set berisi tiga kata dan satu situasi, mengisi satu bagian yang kosong, dan katanya dicek supaya belum pernah lo pakai. "Kosong" bukan berarti kurang. Kalau satu arah memang sengaja lo hindari, bilang saja.
+Tiap set mengisi satu bagian yang kosong. Untuk puisi: tiga kata dan satu situasi, dan katanya dicek supaya belum pernah lo pakai. Untuk esai: satu pertanyaan dan bahan yang harus lo cari sendiri. "Kosong" bukan berarti kurang. Kalau satu arah memang sengaja lo hindari, bilang saja.
 
 **4. Tulis, lalu minta dibaca.**
 
 ```text
 /skill:baca-kritis baca puisi ini: <teks>
+/skill:baca-kritis baca esai ini: <teks>
 /skill:baca-kritis ini revisinya: <teks lama dan baru>
 ```
 
-Jawabannya: yang bekerja, paling banyak tiga kelemahan, pertanyaan, lalu apa yang puisi ini tambahkan atau ulangi dibanding potret lo.
+Jawabannya: yang bekerja, paling banyak tiga kelemahan, pertanyaan, lalu apa yang tulisan ini tambahkan atau ulangi dibanding potret lo.
 
 **Menghitung sendiri, tanpa agent:**
 
@@ -284,6 +285,7 @@ C=~/.agents/skills/baca-kritis/scripts/cek_kumpulan.py
 python3 $C ~/puisi-saya/kumpulan.md                         # kata, frasa, pembuka, penutup yang berulang
 python3 $C ~/puisi-saya/kumpulan.md --kata obeng,balsam     # sudah pernah dipakai?
 python3 $C ~/puisi-saya/kumpulan.md --puisi "judul"         # satu puisi terhadap sisanya
+python3 $C ~/esai-saya --jenis esai                         # prosa: dihitung per kalimat
 ```
 
 **Batasnya.** Tidak ada skor, karena bukti tentang AI sebagai juri karya kreatif masih bertentangan. Anggap hasilnya sebagai satu pembaca. Dasar dan batasnya ada di `skills/baca-kritis/references/SUMBER.md`.

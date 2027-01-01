@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Hitung yang berulang di satu kumpulan puisi. Hanya mencacah; tidak menilai bagus atau buruk.
+"""Hitung yang berulang di satu kumpulan tulisan satu penulis. Hanya mencacah; tidak menilai bagus atau buruk.
 
     python3 cek_kumpulan.py kumpulan.md            satu berkas, tiap puisi diawali "# Judul"
-    python3 cek_kumpulan.py folder/                satu puisi per berkas .md atau .txt
+    python3 cek_kumpulan.py folder/                satu tulisan per berkas .md atau .txt
+    python3 cek_kumpulan.py folder/ --jenis esai   prosa: per kalimat, bukan per larik
     python3 cek_kumpulan.py kumpulan.md --kata batu,kompas,garam    sudah dipakai di mana saja?
     python3 cek_kumpulan.py kumpulan.md --puisi "judul"             satu puisi terhadap sisanya
     python3 cek_kumpulan.py kumpulan.md --peta peta.csv             cacah peta yang diisi pembaca, satu baris per puisi
@@ -47,9 +48,13 @@ def baca(path):
         berkas = sorted(glob.glob(f"{path}/**/*.md", recursive=True) + glob.glob(f"{path}/**/*.txt", recursive=True))
         puisi = []
         for f in berkas:
-            t = re.sub(r"\A---\n.*?\n---\n", "", open(f, encoding="utf-8").read(), flags=re.S)
+            mentah = open(f, encoding="utf-8").read()
+            depan = re.match(r"\A---\n(.*?)\n---\n", mentah, re.S)
+            t = mentah[depan.end():] if depan else mentah
+            j = re.search(r'(?m)^title:\s*"?(.+?)"?\s*$', depan.group(1)) if depan else None
             m = re.match(r"\s*#\s+(.+)\n", t)
-            puisi.append((m.group(1).strip() if m else os.path.splitext(os.path.basename(f))[0], t[m.end():] if m else t))
+            judul = m.group(1) if m else j.group(1) if j else os.path.splitext(os.path.basename(f))[0]
+            puisi.append((judul.strip(), t[m.end():] if m else t))
         return puisi
     t = re.sub(r"\A---\n.*?\n---\n", "", open(path, encoding="utf-8").read(), flags=re.S)
     bagian = re.split(r"(?m)^#\s+(.+)$", t)
@@ -123,10 +128,74 @@ def hitung(puisi):
     return data, di_puisi, cacah, frasa
 
 
-def ringkas_frasa(frasa):
-    """Buang potongan frasa yang seluruhnya tercakup frasa lebih panjang di puisi yang sama."""
-    f = {k: v for k, v in frasa.items() if len(v) >= 2}
+def ringkas_frasa(frasa, minimal=2):
+    """Buang potongan frasa yang seluruhnya tercakup frasa lebih panjang di tulisan yang sama."""
+    f = {k: v for k, v in frasa.items() if len(v) >= minimal}
     return {k: v for k, v in f.items() if not any(k != o and f" {k} " in f" {o} " and f[o] == v for o in f)}
+
+
+def kalimat(teks):
+    """Kalimat prosa. Baris yang terpotong lebar halaman disambung; paragraf dipisah baris kosong."""
+    ks = []
+    for p in re.split(r"\n\s*\n", teks):
+        p = re.sub(r"\s+", " ", re.sub(r"[*_>#]", "", p)).strip()
+        ks += [k.strip() for k in re.split(r"(?<=[.?!…])[\"”’')]*\s+", p) if re.search(r"\w", k)]
+    return ks
+
+
+def potong(t, n=170):
+    return t if len(t) <= n else t[:n].rsplit(" ", 1)[0] + " …"
+
+
+def laporan_prosa(tulisan, batas_kata):
+    N = len(tulisan)
+    kosakata = {w for _, t in tulisan for w in kata(t)}
+    di, cacah, awal, frasa = defaultdict(list), Counter(), defaultdict(list), defaultdict(set)
+    data = []
+    for judul, teks in tulisan:
+        ks, ws = kalimat(teks), kata(teks)
+        for w, n in Counter(dasar(w, kosakata) for w in ws).items():
+            if w not in KATA_TUGAS and len(w) > 2:
+                di[w].append(judul)
+                cacah[w] += n
+        for k in ks:
+            w = kata(k)
+            if len(w) >= 3:
+                awal[" ".join(w[:2])].append(judul)
+            for n in (3, 4, 5):
+                for i in range(len(w) - n + 1):
+                    if any(x not in KATA_TUGAS for x in w[i:i + n]):
+                        frasa[" ".join(w[i:i + n])].add(judul)
+        per = 1000 / max(len(ws), 1)
+        data.append({"judul": judul, "kata": len(ws), "kalimat": len(ks),
+                     "paragraf": len([p for p in re.split(r"\n\s*\n", teks) if re.search(r"\w", p)]),
+                     "tanya": round(sum(k.endswith("?") for k in ks) * per, 1),
+                     "penutur": [k for k, p in PENUTUR.items() if re.search(p, teks.lower())],
+                     "pembuka": ks[:1], "penutup": ks[-2:]})
+    print(f"{N} tulisan, {sum(d['kata'] for d in data)} kata. Median {statistics.median(d['kata'] for d in data):g} kata, {statistics.median(d['paragraf'] for d in data):g} paragraf.")
+    print("Angka di bawah hanya cacah. Berulang bisa berarti ciri, bisa berarti monoton; penulis yang memutuskan.\n")
+    batas = batas_kata or max(3, round(N * 0.4))
+    urut = sorted(di.items(), key=lambda kv: (-len(kv[1]), -cacah[kv[0]]))
+    print(f"KATA ISI di {batas} tulisan atau lebih (paling banyak 40)")
+    print("  " + ", ".join(f"{w} {len(j)}" for w, j in [x for x in urut if len(x[1]) >= batas][:40]))
+    print("\nFRASA yang sama di tiga tulisan atau lebih, atau empat kata ke atas di dua tulisan (paling banyak 40)")
+    sama = {f: j for f, j in ringkas_frasa(frasa).items()
+            if len(j) >= 3 or sum(x not in KATA_TUGAS for x in f.split()) >= 2 and len(f.split()) >= 4}
+    for f, j in sorted(sama.items(), key=lambda kv: (-len(kv[1]), kv[0]))[:40]:
+        print(f"  {f!r} {len(j)}: {'; '.join(sorted(j))}")
+    print("\nAWAL KALIMAT yang sama di empat tulisan atau lebih (paling banyak 20)")
+    for w, j in sorted(awal.items(), key=lambda kv: -len(set(kv[1])))[:20]:
+        if len(set(j)) >= 4:
+            print(f"  {w!r}: {len(set(j))} tulisan, {len(j)}x")
+    print("\nPEMBUKA DAN PENUTUP")
+    for d in data:
+        print(f"  {d['judul']} ({d['kata']} kata, {d['paragraf']} paragraf, tanya {d['tanya']} per 1.000 kata)")
+        print(f"      buka : {potong(' '.join(d['pembuka']))}\n      tutup: {potong(' '.join(d['penutup']), 240)}")
+    print("\nSIAPA YANG DISEBUT")
+    for k in PENUTUR:
+        j = [d["judul"] for d in data if k in d["penutur"]]
+        print(f"  {k:10s} {len(j):2d} dari {N}")
+    return data
 
 
 def cacah_peta(path, judul):
@@ -141,7 +210,7 @@ def cacah_peta(path, judul):
     masalah += [f"kosong: {b[kolom[0]]} / {k}" for b in baris for k in kolom[1:] if not (b[k] or "").strip()]
     if masalah or not kolom:
         sys.exit("peta belum lengkap\n  " + "\n  ".join(masalah or ["berkas kosong"]))
-    print(f"PETA {len(baris)} puisi. Nilainya hasil pembacaan, bukan hitungan kata; penulis boleh mengoreksi.")
+    print(f"PETA {len(baris)} tulisan. Nilainya hasil pembacaan, bukan hitungan kata; penulis boleh mengoreksi.")
     for k in kolom[1:]:
         isi = defaultdict(list)
         for b in baris:
@@ -154,18 +223,25 @@ def cacah_peta(path, judul):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("sumber")
+    ap.add_argument("--jenis", choices=["puisi", "esai"], default="puisi")
     ap.add_argument("--kata", help="daftar kata dipisah koma")
-    ap.add_argument("--puisi", help="judul (atau potongan judul) yang dibandingkan dengan sisanya")
+    ap.add_argument("--puisi", help="judul (atau potongannya) yang dibandingkan dengan sisanya")
     ap.add_argument("--peta", help="CSV: judul, lalu satu kolom per sisi yang dipetakan")
-    ap.add_argument("--min", type=int, help="minimal jumlah puisi yang memuat (bawaan: 15 persen kumpulan, paling sedikit 3)")
+    ap.add_argument("--min", type=int, help="minimal jumlah tulisan yang memuat (bawaan: puisi 15 persen, esai 40 persen, paling sedikit 3)")
     ap.add_argument("--json")
     a = ap.parse_args()
 
     puisi = baca(a.sumber)
     if not puisi:
-        sys.exit('tidak ada puisi terbaca; satu berkas harus memakai "# Judul" di awal tiap puisi')
+        sys.exit('tidak ada tulisan terbaca; satu berkas harus memakai "# Judul" di awal tiap tulisan')
     if a.peta:
         cacah_peta(a.peta, [j for j, _ in puisi])
+        return
+    if a.jenis == "esai" and not (a.kata or a.puisi):
+        data = laporan_prosa(puisi, a.min)
+        if a.json:
+            with open(os.path.expanduser(a.json), "w", encoding="utf-8") as fh:
+                json.dump(data, fh, ensure_ascii=False, indent=1)
         return
     data, di_puisi, cacah, frasa = hitung(puisi)
     N = len(puisi)
@@ -177,7 +253,7 @@ def main():
             d = dasar(w, kosakata)
             j = di_puisi.get(d, [])
             mirip = sorted(k for k in di_puisi if d in k and k != d)[:8] if len(d) > 3 else []
-            print(f"{w}: {'belum dipakai' if not j else f'{len(j)} puisi: ' + '; '.join(j)}" + (f"  (bentuk lain: {', '.join(mirip)})" if mirip else ""))
+            print(f"{w}: {'belum dipakai' if not j else f'{len(j)} tulisan: ' + '; '.join(j)}" + (f"  (bentuk lain: {', '.join(mirip)})" if mirip else ""))
         return
 
     if a.puisi:
